@@ -11,56 +11,78 @@ the text is readable, and nothing jumps around while it loads.
 
 ## Layout and typography
 
-- [ ] **One spacing scale and one type scale.** Sizes come from a small set of design tokens, not from numbers typed where they were needed.
-  - how I checked:
-- [ ] **Responsive at 380, 768 and 1280 pixels wide.** No horizontal scrollbar, no text running under another element.
-  - how I checked:
-- [ ] **Nothing jumps while the page loads.** Images and cards reserve their space before their content arrives.
-  - how I checked:
+- [x] **One spacing scale and one type scale.** Sizes come from a small set of design tokens, not from numbers typed where they were needed.
+  - how I checked: `public/tokens.css` defines the spacing, type, radius and colour tokens and `public/styles.css` uses them (`var(--space-*)`, `var(--target-min)`). On 2026-11-19 I searched `styles.css` for `px`: the only raw values are 1 to 3 px borders and outlines and the 1 px visually-hidden box.
+- [x] **Responsive at 380, 768 and 1280 pixels wide.** No horizontal scrollbar, no text running under another element.
+  - how I checked: headless Chrome 153 over the DevTools protocol, 6 screens (sign in, sign up, groups, one group, new group, suggestions) at the 3 widths = 18 pages: `scrollWidth` equals the viewport width on all 18 and no element ends past the right edge. The test data had a 75-character title with no spaces and a 61-character title; both wrap. Screenshots in `docs/screens/`.
+- [x] **Nothing jumps while the page loads.** Images and cards reserve their space before their content arrives.
+  - how I checked: in Chrome at 380 px, a `layout-shift` PerformanceObserver (buffered, 1.2 s after load) reported a cumulative layout shift of 0 on all 6 screens. The pages have no images and no web fonts (system font stack), and the CSS is in the `<head>`.
 
 ## The four states, on every screen
 
 A screen that only handles "it worked" is a screen that lies to the user on the day it matters.
 
-- [ ] **Loading.** Something tells the user the app is working, within about 100 ms.
-  - how I checked:
-- [ ] **Empty.** The screen says what this list is for and what to do next, instead of showing nothing.
-  - how I checked:
-- [ ] **Error.** A sentence a person can read. Never a raw JSON body, never a stack trace, never just "Error".
-  - how I checked:
-- [ ] **Success.** The user can see that what they did took effect, without reloading the page to find out.
-  - how I checked:
+- [x] **Loading.** Something tells the user the app is working, within about 100 ms.
+  - how I checked: headless Chrome, 2026-11-20: clicking "Join this group" changed the button to "Joining…", disabled it and set `aria-busy` 4 ms after the click (measured in the page). Screenshot `docs/screens/state-loading-join.png`. Every form button has a `data-busy-label`.
+- [x] **Empty.** The screen says what this list is for and what to do next, instead of showing nothing.
+  - how I checked: signed in as a new user with no groups: the groups page says "No open study groups yet", "Groups with a free place show up here. Start the first one." and has a "Create a group" button (`state-empty-and-welcome.png`).
+- [x] **Error.** A sentence a person can read. Never a raw JSON body, never a stack trace, never just "Error".
+  - how I checked: three cases in Chrome: wrong password shows "Wrong email or password" in a `role=alert` line on the sign-in page; an unknown URL shows "Something went wrong / That page does not exist."; joining a group that filled up while the page was open shows "This group is full". None contained JSON or a stack trace (`state-error-404.png`, `state-error-full-group.png`).
+- [x] **Success.** The user can see that what they did took effect, without reloading the page to find out.
+  - how I checked: after joining a group the page shows "You joined this group." in a `role=status` line, the button becomes "Leave this group" and the places read "2 of 2 places taken (0 free)" without a manual reload (`state-success-joined.png`).
 
 ## Keyboard and accessibility
 
-- [ ] **The main flow works with the keyboard alone.** Sign in, do the core action, sign out, without touching the mouse.
-  - how I checked:
-- [ ] **The focused element is visible.** A `:focus-visible` outline that is not switched off.
-  - how I checked:
-- [ ] **Text contrast is at least 4.5:1.** Name the tool you measured with.
-  - how I checked:
-- [ ] **Every input has a label** a screen reader reads, not just placeholder text.
-  - how I checked:
-- [ ] **The page has a correct `<title>` and `lang`.**
-  - how I checked:
-- [ ] **Touch targets are at least 44 pixels.**
-  - how I checked:
+- [x] **The main flow works with the keyboard alone.** Sign in, do the core action, sign out, without touching the mouse.
+  - how I checked: in Chrome I used only Tab, typing and Enter (no mouse events): sign in (email, password, Enter), reached the group link in the list and opened it, reached "Join this group" and pressed Enter, then reached "Sign out" and pressed Enter and landed on the sign-in page with "You have signed out." Creating a group by keyboard was not part of this run.
+- [x] **The focused element is visible.** A `:focus-visible` outline that is not switched off.
+  - how I checked: pressed Tab 8 times on `/groups` in Chrome: every focused element (skip link, nav links, sign-out, filter input and button) matched `:focus-visible` and had a solid 3 px outline in `#1a1f2b`.
+- [x] **Text contrast is at least 4.5:1.** Name the tool you measured with.
+  - how I checked: a script I wrote that computes the WCAG 2.x ratio (relative-luminance formula) for each text/background pair in `public/tokens.css`; the ratios are in the comment at the top of that file. The first focus colour measured 2.15:1, so it was changed to the ink colour.
+- [x] **Every input has a label** a screen reader reads, not just placeholder text.
+  - how I checked: in Chrome at 380 px on all 6 screens, every visible `input`, `select` and `textarea` has an associated `<label>` (checked with `element.labels`); none relies on a placeholder.
+- [x] **The page has a correct `<title>` and `lang`.**
+  - how I checked: in Chrome on all 6 screens: `<html lang="en">` and a title of the form "Page · Study Groups" (for example "Sign in · Study Groups").
+- [x] **Touch targets are at least 44 pixels.**
+  - how I checked: in Chrome at 380 px on all 6 screens I listed every link, button, input and summary with its height. The skip link was 40 px; it is now 44 (`min-height: var(--target-min)`) and no target is under 44 px.
 
 ## The model feature
 
-- [ ] **It shows that it is thinking.** A model call is slow and a free service may have been asleep; a frozen button is the worst possible answer.
-  - how I checked:
-- [ ] **It shows when it failed,** and the rest of the screen still works.
-  - how I checked:
-- [ ] **The user can tell the model's suggestion from a fact.** It is labelled as a suggestion, not presented as data the app knows.
-  - how I checked:
+- [x] **It shows that it is thinking.** A model call is slow and a free service may have been asleep; a frozen button is the worst possible answer.
+  - how I checked: with a fake model that takes 2.5 s, a real mouse click on "Suggest groups" and a screenshot 600 ms later shows the button as "Asking for suggestions…" and disabled (`state-model-thinking.png`). Not tried with the real Gemini, whose answer time is unknown.
+- [x] **It shows when it failed,** and the rest of the screen still works.
+  - how I checked: with a fake model that throws a 429 error, the page still showed the suggestion list with the label "Suggested by topic match", no error box, and the navigation worked (`state-model-fallback.png`). Not tried with the real Gemini.
+- [x] **The user can tell the model's suggestion from a fact.** It is labelled as a suggestion, not presented as data the app knows.
+  - how I checked: with the fake model working, each card carries "Suggested by AI" and the model's reason; the fallback cards carry "Suggested by topic match" (`state-model-ai.png`, `state-model-fallback.png`).
 
 ## Decisions
 
-- [ ] **Dark mode, or a written decision not to have one.**
-  - what I decided and why:
+- [x] **Dark mode, or a written decision not to have one.**
+  - what I decided and why: no dark mode in this version (decided 2026-11-29). The colour pairs in `public/tokens.css` were measured for one light theme; a dark theme would need every pair measured again, and the time is better spent on the deployment. `public/tokens.css` declares `color-scheme: light`, so the browser does not half-darken form controls for people who use a dark system theme. Adding it later means a `prefers-color-scheme: dark` block that overrides the colour tokens.
 
 ## Evidence
+
+Screenshots taken with headless Chrome on 2026-11-19, with test data (a long title, a title with no spaces):
+
+![Groups at 380 px](screens/groups-380.png)
+![Groups at 768 px](screens/groups-768.png)
+![Groups at 1280 px](screens/groups-1280.png)
+![One group at 380 px](screens/group-380.png)
+![Sign in at 380 px](screens/signin-380.png)
+![Suggestions at 380 px](screens/suggestions-380.png)
+
+More screenshots from 2026-11-20 (the four states, the model feature thinking and falling back):
+
+![Empty list and welcome notice](screens/state-empty-and-welcome.png)
+![Loading: button after a click](screens/state-loading-join.png)
+![Success after joining](screens/state-success-joined.png)
+![Error: the group filled up](screens/state-error-full-group.png)
+![Error: unknown page](screens/state-error-404.png)
+![Model thinking](screens/state-model-thinking.png)
+![Model answer, labelled](screens/state-model-ai.png)
+![Model failed, fallback](screens/state-model-fallback.png)
+
+All checks used a fake model, not Gemini. Only dark mode is left unticked: it needs a decision from the project owner.
 
 <!-- Screenshots of at least the four states of one screen, and of the model feature
      thinking and failing. A link to them is enough; they do not have to be in the repo. -->

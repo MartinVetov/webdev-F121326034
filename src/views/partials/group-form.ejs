@@ -1,0 +1,23 @@
+<% if (error) { %>
+  <p class="message message-error" role="alert"><%= error %></p>
+<% } %>
+<form method="post" action="<%= action %>" class="form">
+  <div class="field">
+    <label for="title">Title</label>
+    <input id="title" name="title" type="text" required minlength="3" maxlength="100" value="<%= values.title || '' %>">
+  </div>
+  <div class="field">
+    <label for="description">Description (optional)</label>
+    <textarea id="description" name="description" rows="4" maxlength="1000"><%= values.description || '' %></textarea>
+  </div>
+  <div class="field">
+    <label for="capacity">Places</label>
+    <input id="capacity" name="capacity" type="number" required min="2" max="50" value="<%= values.capacity || 4 %>">
+  </div>
+  <div class="field">
+    <label for="topics">Topics</label>
+    <input id="topics" name="topics" type="text" aria-describedby="topics-hint" value="<%= values.topics || '' %>">
+    <p id="topics-hint" class="hint">Separate with commas, up to 8. For example: Algebra, Exam prep.</p>
+  </div>
+  <button class="button" type="submit" data-busy-label="<%= busyLabel %>"><%= submitLabel %></button>
+</form>

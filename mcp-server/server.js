@@ -1,6 +1,6 @@
 
 const readline = require('node:readline');
-const { tools, executeTool } = require('./tools');
+const { tools, executeTool, closeRuntime } = require('./tools');
 
 const METHODS = {
     INIT: 'initialize',
@@ -24,7 +24,7 @@ function error(id, code, message) {
     };
 }
 
-function handle(msg) {
+async function handle(msg) {
     switch (msg.method) {
         case METHODS.INIT:
             return success(msg.id, {
@@ -44,7 +44,7 @@ function handle(msg) {
 
         case METHODS.CALL: {
             const name = msg.params?.name;
-            const result = executeTool(name, msg.params?.arguments);
+            const result = await executeTool(name, msg.params?.arguments);
 
             return result
                 ? success(msg.id, result)
@@ -60,10 +60,10 @@ const input = readline.createInterface({
     input: process.stdin
 });
 
-input.on('line', line => {
+async function processLine(line) {
     try {
         const msg = JSON.parse(line);
-        const response = handle(msg);
+        const response = await handle(msg);
 
         if (response !== null) {
             process.stdout.write(JSON.stringify(response) + '\n');
@@ -75,4 +75,16 @@ input.on('line', line => {
             error(null, -32700, 'Invalid JSON request')
         ) + '\n');
     }
+}
+
+// Tools now wait for the database, so lines are answered one at a time, in the order they came.
+let queue = Promise.resolve();
+
+input.on('line', line => {
+    queue = queue.then(() => processLine(line));
+});
+
+// When the client closes stdin, finish what is pending, release the database, and exit.
+input.on('close', () => {
+    queue.then(closeRuntime);
 });
