@@ -1,0 +1,28 @@
+# Render Blueprint: one web service built from the Dockerfile. The database is on Neon.
+# Values marked `sync: false` are typed into the Render dashboard when the Blueprint is
+# created; they are never written in this file or in git.
+services:
+  - type: web
+    name: study-groups
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL        # the Neon connection string (with sslmode=require)
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PUBLIC_BASE_URL     # https://<your service>.onrender.com, no trailing slash
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MODEL_NAME
+        value: gemini-3.5-flash
