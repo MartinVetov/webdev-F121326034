@@ -1,0 +1,49 @@
+<%- include('partials/head') %>
+<p><a href="/groups">← All groups</a></p>
+<h1><%= group.title %></h1>
+
+<% if (error) { %>
+  <p class="message message-error" role="alert"><%= error %></p>
+<% } %>
+
+<% if (group.description) { %><p><%= group.description %></p><% } %>
+<% if (group.topics.length) { %>
+  <ul class="chips" aria-label="Topics">
+    <% for (const name of group.topics) { %><li><%= name %></li><% } %>
+  </ul>
+<% } %>
+<p class="meta">
+  Owner: <%= group.ownerName %> · <%= group.memberCount %> of <%= group.capacity %> places taken
+  (<%= group.freePlaces %> free)
+</p>
+
+<h2>Members</h2>
+<ul class="members">
+  <% for (const member of group.members) { %>
+    <li><%= member.displayName %><% if (member.role === 'owner') { %> <span class="chips-inline">owner</span><% } %></li>
+  <% } %>
+</ul>
+
+<div class="actions">
+  <% if (group.viewerRole === null && group.freePlaces > 0) { %>
+    <form method="post" action="/groups/<%= group.id %>/join">
+      <button class="button" type="submit" data-busy-label="Joining…">Join this group</button>
+    </form>
+  <% } else if (group.viewerRole === null) { %>
+    <p class="message message-error">This group is full.</p>
+  <% } else if (group.viewerRole === 'member') { %>
+    <form method="post" action="/groups/<%= group.id %>/leave">
+      <button class="button button-secondary" type="submit" data-busy-label="Leaving…">Leave this group</button>
+    </form>
+  <% } else { %>
+    <a class="button button-secondary" href="/groups/<%= group.id %>/edit">Edit group</a>
+    <details class="danger-zone">
+      <summary>Delete this group</summary>
+      <p>This removes the group and all of its memberships. It cannot be undone.</p>
+      <form method="post" action="/groups/<%= group.id %>/delete">
+        <button class="button button-danger" type="submit" data-busy-label="Deleting…">Delete group</button>
+      </form>
+    </details>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

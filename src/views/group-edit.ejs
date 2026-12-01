@@ -1,0 +1,5 @@
+<%- include('partials/head') %>
+<h1>Edit study group</h1>
+<%- include('partials/group-form', { action: '/groups/' + group.id + '/edit', submitLabel: 'Save changes', busyLabel: 'Saving…' }) %>
+<p><a href="/groups/<%= group.id %>">Cancel</a></p>
+<%- include('partials/foot') %>

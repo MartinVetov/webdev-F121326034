@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+<h1>Study groups</h1>
+
+<form method="get" action="/groups" class="filter" role="search">
+  <div class="field">
+    <label for="topic">Filter by topic</label>
+    <input id="topic" name="topic" type="search" value="<%= topic %>" maxlength="40">
+  </div>
+  <button class="button button-secondary" type="submit">Filter</button>
+  <% if (topic) { %><a class="button-link" href="/groups">Clear filter</a><% } %>
+</form>
+
+<% if (groups.length === 0) { %>
+  <section class="empty" aria-labelledby="empty-title">
+    <h2 id="empty-title"><%= topic ? 'No open groups for this topic' : 'No open study groups yet' %></h2>
+    <p>
+      <% if (topic) { %>No group with a free place is tagged “<%= topic %>”. Try another topic, or start one yourself.
+      <% } else { %>Groups with a free place show up here. Start the first one.<% } %>
+    </p>
+    <a class="button" href="/groups/new">Create a group</a>
+  </section>
+<% } else { %>
+  <ul class="cards">
+    <% for (const group of groups) { %>
+      <li class="card">
+        <h2><a href="/groups/<%= group.id %>"><%= group.title %></a></h2>
+        <% if (group.description) { %><p><%= group.description %></p><% } %>
+        <% if (group.topics.length) { %>
+          <ul class="chips" aria-label="Topics">
+            <% for (const name of group.topics) { %><li><%= name %></li><% } %>
+          </ul>
+        <% } %>
+        <p class="meta">
+          Owner: <%= group.ownerName %> · <%= group.memberCount %> of <%= group.capacity %> places taken
+          (<%= group.freePlaces %> free)
+        </p>
+      </li>
+    <% } %>
+  </ul>
+<% } %>
+<%- include('partials/foot') %>
