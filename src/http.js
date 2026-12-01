@@ -72,7 +72,21 @@ function errorHandler(err, req, res, next) {
   return res.status(status).render('error', { title: 'Something went wrong', message, notice: null });
 }
 
+// Basic security headers on every response. Everything the pages load comes from this site;
+// forms may also lead to Google, because "Connect Google" posts here and is redirected there.
+function securityHeaders(req, res, next) {
+  res.set({
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://accounts.google.com",
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'same-origin',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+  });
+  if (process.env.NODE_ENV === 'production') res.set('Strict-Transport-Security', 'max-age=31536000');
+  next();
+}
+
 module.exports = {
+  securityHeaders,
   NOTICES,
   statusFor,
   readCookie,

@@ -3,7 +3,7 @@
 const path = require('node:path');
 const express = require('express');
 const { AppError } = require('./services/errors');
-const { loadUser, errorHandler } = require('./http');
+const { loadUser, errorHandler, securityHeaders } = require('./http');
 const { authRoutes } = require('./routes/auth');
 const { groupsRoutes } = require('./routes/groups');
 const { googleRoutes } = require('./routes/google');
@@ -13,6 +13,8 @@ const { suggestionsRoutes } = require('./routes/suggestions');
 // nothing here reads the environment.
 function createApp({ services }) {
   const app = express();
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
   app.use(express.urlencoded({ extended: false }));
