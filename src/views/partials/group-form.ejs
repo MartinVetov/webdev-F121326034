@@ -1,7 +1,7 @@
 <% if (error) { %>
   <p class="message message-error" role="alert"><%= error %></p>
 <% } %>
-<form method="post" action="<%= action %>" class="form">
+<form method="post" action="<%= action %>" class="form section-card">
   <div class="field">
     <label for="title">Title</label>
     <input id="title" name="title" type="text" required minlength="3" maxlength="100" value="<%= values.title || '' %>">
@@ -12,7 +12,8 @@
   </div>
   <div class="field">
     <label for="capacity">Places</label>
-    <input id="capacity" name="capacity" type="number" required min="2" max="50" value="<%= values.capacity || 4 %>">
+    <input id="capacity" name="capacity" type="number" required min="2" max="50" value="<%= values.capacity || 4 %>" aria-describedby="capacity-hint">
+    <p id="capacity-hint" class="hint">From 2 to 50, including you.</p>
   </div>
   <div class="field">
     <label for="topics">Topics</label>

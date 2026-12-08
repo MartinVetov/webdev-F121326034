@@ -1,5 +1,7 @@
 <%- include('partials/head') %>
-<h1>Something went wrong</h1>
-<p class="message message-error" role="alert"><%= message %></p>
-<p><a href="/groups">Back to the groups</a></p>
+<section class="empty">
+  <h1>Something went wrong</h1>
+  <p class="message message-error" role="alert"><%= message %></p>
+  <a class="button" href="/groups">Back to the groups</a>
+</section>
 <%- include('partials/foot') %>

@@ -144,3 +144,16 @@ What I decided and told the agent: the site is at https://study-groups.onrender.
 What the agent did: confirmed the live sign-in page with a web fetch (its shell cannot reach Render). Found that the app sent no security headers and named Express in `X-Powered-By`; added a small middleware (CSP, nosniff, referrer policy, COOP, HSTS in production) with a test, and checked in Chrome that no page breaks under the CSP. Measured the request waterfall (4 requests per page, one wave) and found a `/favicon.ico` 404, now avoided with an empty icon. Priced one model call from the size of the largest real request and Google's list price. Wrote `READINESS.md` and filled `liveUrl`. 160 tests pass.
 
 Not yet done / to check by me: run `node checks/ex4.mjs` from my own computer (the two live checks fail from the agent's workspace with "fetch failed"); try Google sign-in, Connect Google and a real Gemini suggestion on the live site; `USAGE.md` still has no row.
+
+## 2026-12-08 — Redesign of the interface; a document about the app
+Tool: Claude (Claude Code session)
+
+Purpose: Make the interface more modern and easier to use, and write a paper-style document about the main functionality with code excerpts.
+
+What I decided and told the agent: refactor the UI and UX; write the document.
+
+What the agent did: a new visual identity (chalkboard green, navy ink, chalk yellow only for "Suggested by AI") and one recognisable element: each group shows its places as a row of seats, filled when taken. UX changes: the current page is marked in the menu; "New group" is always one tap away; group cards open as a whole and show the seats; on the group page the seats and the Join/Leave button sit in a side panel (on phones right after the description, before the member list); members have initials; sign-in and sign-up are one centred panel; suggestions are two numbered steps; form hints for the number of places. All copy the tests rely on is unchanged. Added `test/contrast.test.js` (21 checks against `tokens.css`), so 181 tests pass. Checked in headless Chrome: no overflow on 18 pages at 380/768/1280 px, no target under 44 px, every field labelled, visible focus including on whole cards, the four states, keyboard-only flow and both model labels. Screenshots in `docs/screens/` retaken. The document was written as a Claude doc (not in the repo).
+
+What went wrong or was found late: the first layout put the Join button under the member list on phones and split the menu into two uneven rows; both fixed after looking at the screenshots. The first "thinking" screenshot showed the finished page again (the same measurement trap as on 2026-11-20) and was retaken with a real mouse click.
+
+Not yet done / to check by me: look at the new design on the live site after merging; the Google and Gemini paths on the live site.

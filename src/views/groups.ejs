@@ -1,10 +1,15 @@
 <%- include('partials/head') %>
-<h1>Study groups</h1>
+<div class="page-head">
+  <div>
+    <h1>Study groups</h1>
+    <p>Groups with a free place. Open one to see who is in it and join.</p>
+  </div>
+</div>
 
 <form method="get" action="/groups" class="filter" role="search">
   <div class="field">
     <label for="topic">Filter by topic</label>
-    <input id="topic" name="topic" type="search" value="<%= topic %>" maxlength="40">
+    <input id="topic" name="topic" type="search" value="<%= topic %>" maxlength="40" placeholder="Algebra">
   </div>
   <button class="button button-secondary" type="submit">Filter</button>
   <% if (topic) { %><a class="button-link" href="/groups">Clear filter</a><% } %>
@@ -24,16 +29,19 @@
     <% for (const group of groups) { %>
       <li class="card">
         <h2><a href="/groups/<%= group.id %>"><%= group.title %></a></h2>
-        <% if (group.description) { %><p><%= group.description %></p><% } %>
         <% if (group.topics.length) { %>
           <ul class="chips" aria-label="Topics">
             <% for (const name of group.topics) { %><li><%= name %></li><% } %>
           </ul>
         <% } %>
-        <p class="meta">
-          Owner: <%= group.ownerName %> · <%= group.memberCount %> of <%= group.capacity %> places taken
-          (<%= group.freePlaces %> free)
-        </p>
+        <% if (group.description) { %><p class="description"><%= group.description %></p><% } %>
+        <div class="card-foot">
+          <%- include('partials/seats', { capacity: group.capacity, taken: group.memberCount }) %>
+          <p class="places">
+            <strong><%= group.memberCount %> of <%= group.capacity %> places taken
+            (<%= group.freePlaces %> free)</strong> · Owner: <%= group.ownerName %>
+          </p>
+        </div>
       </li>
     <% } %>
   </ul>

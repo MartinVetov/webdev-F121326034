@@ -25,6 +25,11 @@ function createApp({ services }) {
   app.get('/health', (req, res) => res.json({ ok: true }));
 
   app.use(loadUser(services.auth));
+  // The current path, so the navigation can mark the page you are on.
+  app.use((req, res, next) => {
+    res.locals.path = req.path;
+    next();
+  });
   app.use((req, res, next) => {
     res.locals.googleEnabled = services.googleSignIn.enabled;
     next();
