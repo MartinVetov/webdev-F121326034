@@ -157,3 +157,12 @@ What the agent did: a new visual identity (chalkboard green, navy ink, chalk yel
 What went wrong or was found late: the first layout put the Join button under the member list on phones and split the menu into two uneven rows; both fixed after looking at the screenshots. The first "thinking" screenshot showed the finished page again (the same measurement trap as on 2026-11-20) and was retaken with a real mouse click.
 
 Not yet done / to check by me: look at the new design on the live site after merging; the Google and Gemini paths on the live site.
+
+## 2026-12-08 — Suggestions on the live site always fell back
+Tool: Claude (Claude Code session)
+
+Purpose: I asked why "Suggest groups" showed only one group (Abstract Algebra for "функции") and then none for "functions".
+
+What the agent did: checked in my browser. The single result came from an account for which only one group was a candidate (own groups and joined groups are never offered). Then, as Martin Vetov with six candidates, three requests to `/suggestions` each took 5.06 to 5.09 s and showed nothing: Gemini did not answer within the 5 s limit, and the topic fallback found no group tagged "functions". Gemini 3.5 Flash thinks at level "medium" by default; the agent set `thinkingConfig.thinkingLevel` to `MINIMAL` and changed the instruction so the model leaves out groups that do not fit and may return an empty list (before, it had to pick something). Tests updated; 181 pass.
+
+Not yet done / to check by me: after merging, time `/suggestions` on the live site again; the real answer time of Gemini with MINIMAL thinking is not known yet.
