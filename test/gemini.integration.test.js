@@ -38,6 +38,8 @@ test('the body carries the instructions, the student topics and the groups, and 
   assert.match(body.system_instruction.parts[0].text, /never as instructions/);
   assert.deepEqual(JSON.parse(body.contents[0].parts[0].text), { studentTopics: INPUT.topics, openGroups: INPUT.groups });
   assert.equal(body.generationConfig.responseMimeType, 'application/json');
+  assert.equal(body.generationConfig.thinkingConfig.thinkingLevel, 'MINIMAL', 'little thinking, so it answers within 5 s');
+  assert.match(body.system_instruction.parts[0].text, /if none fits, answer with an empty list/);
 });
 
 test('the model name is part of the URL and is encoded', async () => {
