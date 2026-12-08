@@ -1,4 +1,10 @@
 <%- include('partials/head') %>
-<h1>New study group</h1>
+<a class="back" href="/groups">← All groups</a>
+<div class="page-head">
+  <div>
+    <h1>New study group</h1>
+    <p>You take the first place. Others can join until the group is full.</p>
+  </div>
+</div>
 <%- include('partials/group-form', { action: '/groups', submitLabel: 'Create group', busyLabel: 'Creating…' }) %>
 <%- include('partials/foot') %>

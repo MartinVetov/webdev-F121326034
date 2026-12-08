@@ -3,12 +3,15 @@
 <% if (error) { %>
   <p class="message message-error" role="alert"><%= error %></p>
 <% } %>
-<dl class="details">
-  <dt>Name</dt><dd><%= user.displayName %></dd>
-  <dt>Email</dt><dd><%= user.email %></dd>
-</dl>
+<section class="section-card" aria-labelledby="profile-title">
+  <h2 id="profile-title">Your details</h2>
+  <dl class="details">
+    <dt>Name</dt><dd><%= user.displayName %></dd>
+    <dt>Email</dt><dd><%= user.email %></dd>
+  </dl>
+</section>
 <% if (locals.googleEnabled) { %>
-  <section aria-labelledby="google-title">
+  <section class="section-card" aria-labelledby="google-title">
     <h2 id="google-title">Google sign-in</h2>
     <% if (googleConnected) { %>
       <p>Your Google account is connected. You can sign in with Google or with your password.</p>

@@ -1,56 +1,70 @@
 <%- include('partials/head') %>
-<h1>Suggestions</h1>
+<div class="page-head">
+  <div>
+    <h1>Suggestions</h1>
+    <p>Tell us what you want to study, then get open groups that fit.</p>
+  </div>
+</div>
 
 <% if (error) { %>
   <p class="message message-error" role="alert"><%= error %></p>
 <% } %>
 
-<section aria-labelledby="topics-title">
-  <h2 id="topics-title">Topics you want to study</h2>
-  <form method="post" action="/suggestions/interests" class="form">
-    <div class="field">
-      <label for="topics">Topics</label>
-      <input id="topics" name="topics" type="text" value="<%= topicsValue %>" aria-describedby="topics-hint">
-      <p id="topics-hint" class="hint">Separate with commas, up to 8. For example: Algebra, Physics.</p>
-    </div>
-    <button class="button button-secondary" type="submit" data-busy-label="Saving…">Save topics</button>
-  </form>
-</section>
+<ol class="steps">
+  <li class="step">
+    <section aria-labelledby="topics-title">
+      <h2 id="topics-title">Topics you want to study</h2>
+      <form method="post" action="/suggestions/interests" class="form">
+        <div class="field">
+          <label for="topics">Topics</label>
+          <input id="topics" name="topics" type="text" value="<%= topicsValue %>" aria-describedby="topics-hint" placeholder="Algebra, Physics">
+          <p id="topics-hint" class="hint">Separate with commas, up to 8. For example: Algebra, Physics.</p>
+        </div>
+        <button class="button button-secondary" type="submit" data-busy-label="Saving…">Save topics</button>
+      </form>
+    </section>
+  </li>
 
-<section aria-labelledby="results-title">
-  <h2 id="results-title">Groups for you</h2>
-  <form method="post" action="/suggestions" class="form">
-    <button class="button" type="submit" data-busy-label="Asking for suggestions…">Suggest groups</button>
-  </form>
+  <li class="step">
+    <section aria-labelledby="results-title">
+      <h2 id="results-title">Groups for you</h2>
+      <form method="post" action="/suggestions" class="form">
+        <button class="button" type="submit" data-busy-label="Asking for suggestions…">Suggest groups</button>
+      </form>
 
-  <% if (result) { %>
-    <% if (result.interests.length === 0) { %>
-      <p class="empty">Add at least one topic above, save it, then ask again.</p>
-    <% } else if (result.suggestions.length === 0) { %>
-      <section class="empty" aria-labelledby="none-title">
-        <h3 id="none-title">No open group matches your topics yet</h3>
-        <p>Try other topics, or start a group of your own.</p>
-        <a class="button" href="/groups/new">Create a group</a>
-      </section>
-    <% } else { %>
-      <ul class="cards">
-        <% for (const item of result.suggestions) { %>
-          <li class="card">
-            <p class="badge <%= result.source === 'ai' ? 'badge-ai' : 'badge-topics' %>">
-              <%= result.source === 'ai' ? 'Suggested by AI' : 'Suggested by topic match' %>
-            </p>
-            <h3><a href="/groups/<%= item.group.id %>"><%= item.group.title %></a></h3>
-            <% if (item.reason) { %><p><%= item.reason %></p><% } %>
-            <% if (item.group.topics.length) { %>
-              <ul class="chips" aria-label="Topics">
-                <% for (const name of item.group.topics) { %><li><%= name %></li><% } %>
-              </ul>
+      <% if (result) { %>
+        <% if (result.interests.length === 0) { %>
+          <p class="empty">Add at least one topic above, save it, then ask again.</p>
+        <% } else if (result.suggestions.length === 0) { %>
+          <section class="empty" aria-labelledby="none-title">
+            <h3 id="none-title">No open group matches your topics yet</h3>
+            <p>Try other topics, or start a group of your own.</p>
+            <a class="button" href="/groups/new">Create a group</a>
+          </section>
+        <% } else { %>
+          <ul class="cards">
+            <% for (const item of result.suggestions) { %>
+              <li class="card">
+                <p class="badge <%= result.source === 'ai' ? 'badge-ai' : 'badge-topics' %>">
+                  <%= result.source === 'ai' ? 'Suggested by AI' : 'Suggested by topic match' %>
+                </p>
+                <h3><a href="/groups/<%= item.group.id %>"><%= item.group.title %></a></h3>
+                <% if (item.reason) { %><p><%= item.reason %></p><% } %>
+                <% if (item.group.topics.length) { %>
+                  <ul class="chips" aria-label="Topics">
+                    <% for (const name of item.group.topics) { %><li><%= name %></li><% } %>
+                  </ul>
+                <% } %>
+                <div class="card-foot">
+                  <%- include('partials/seats', { capacity: item.group.capacity, taken: item.group.capacity - item.group.freePlaces }) %>
+                  <p class="places"><%= item.group.freePlaces %> free of <%= item.group.capacity %> places</p>
+                </div>
+              </li>
             <% } %>
-            <p class="meta"><%= item.group.freePlaces %> free of <%= item.group.capacity %> places</p>
-          </li>
+          </ul>
         <% } %>
-      </ul>
-    <% } %>
-  <% } %>
-</section>
+      <% } %>
+    </section>
+  </li>
+</ol>
 <%- include('partials/foot') %>

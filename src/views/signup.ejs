@@ -1,24 +1,27 @@
 <%- include('partials/head') %>
-<h1>Create an account</h1>
-<% if (error) { %>
-  <p class="message message-error" role="alert"><%= error %></p>
-<% } %>
-<form method="post" action="/signup" class="form">
-  <div class="field">
-    <label for="displayName">Name</label>
-    <input id="displayName" name="displayName" type="text" autocomplete="name" required maxlength="80" value="<%= values.displayName || '' %>">
-  </div>
-  <div class="field">
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" autocomplete="email" required value="<%= values.email || '' %>">
-  </div>
-  <div class="field">
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" aria-describedby="password-hint">
-    <p id="password-hint" class="hint">At least 8 characters.</p>
-  </div>
-  <button class="button" type="submit" data-busy-label="Creating account…">Create account</button>
-</form>
-<%- include('partials/google-button') %>
-<p>Already have an account? <a href="/signin">Sign in</a>.</p>
+<div class="auth">
+  <h1>Create an account</h1>
+  <p class="lead">It takes a minute. You can connect Google later from your account.</p>
+  <% if (error) { %>
+    <p class="message message-error" role="alert"><%= error %></p>
+  <% } %>
+  <form method="post" action="/signup" class="form">
+    <div class="field">
+      <label for="displayName">Name</label>
+      <input id="displayName" name="displayName" type="text" autocomplete="name" required maxlength="80" value="<%= values.displayName || '' %>">
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required value="<%= values.email || '' %>">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" aria-describedby="password-hint">
+      <p id="password-hint" class="hint">At least 8 characters.</p>
+    </div>
+    <button class="button" type="submit" data-busy-label="Creating account…">Create account</button>
+  </form>
+  <%- include('partials/google-button') %>
+  <p class="switch">Already have an account? <a href="/signin">Sign in</a>.</p>
+</div>
 <%- include('partials/foot') %>

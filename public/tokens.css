@@ -1,41 +1,54 @@
 /* Design tokens: every colour, size, spacing step and radius used by styles.css comes from here.
-   Contrast ratios computed with the WCAG 2.x relative-luminance formula (text needs 4.5:1,
-   focus ring and input borders need 3:1):
-     ink on surface 16.47, ink on page 15.23, muted on surface 7.56, muted on page 6.99,
-     brand on surface 6.70, brand on page 6.20, white on brand 6.70,
-     danger on danger-bg 5.75, success-ink on success-bg 8.02. */
+   The palette is a classroom one: chalkboard green for actions and taken seats, navy ink for
+   text, cool paper for the page, and chalk yellow only for what the model suggested.
+   Contrast ratios (WCAG 2.x relative luminance) are listed in docs/UI.md and checked by
+   test/contrast.test.js: text needs 4.5:1, borders and focus need 3:1. */
 :root {
   color-scheme: light; /* one measured theme; see docs/UI.md, "Dark mode" */
   --color-surface: #ffffff;
-  --color-page: #f5f6f8;
-  --color-ink: #1a1f2b;
-  --color-muted: #4b5563;
-  --color-border: #c5cad3;
-  --color-brand: #1d4ed8;
+  --color-page: #f1f3f7;
+  --color-ink: #141b34;
+  --color-muted: #4f5874;
+  --color-border: #8a93a8;       /* input borders: 3:1 on surface */
+  --color-line: #dde1ea;         /* quiet dividers, card outlines */
+  --color-brand: #1f5f4a;        /* chalkboard green */
+  --color-brand-hover: #174a3a;
   --color-brand-ink: #ffffff;
+  --color-brand-tint: #e3efe9;
+  --color-chalk: #fff0b3;        /* "Suggested by AI" only */
   --color-danger: #b42318;
   --color-danger-bg: #fdecea;
+  --color-danger-hover: #8f1c13;
   --color-success-ink: #14532d;
-  --color-success-bg: #e6f4ea;
-  --color-focus: #1a1f2b; /* same as ink: 16.47 on surface, 15.23 on page */
+  --color-success-bg: #e3f2e8;
+  --color-focus: #141b34;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
 
   --text-sm: 0.875rem;
   --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.75rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 2rem;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-md: 12px;
   --radius-pill: 999px;
 
-  --target-min: 2.75rem; /* 44px minimum touch target */
-  --content-width: 60rem;
+  --seat: 0.875rem;              /* one place in a group */
+  --seat-lg: 1.25rem;
+
+  --target-min: 2.75rem;         /* 44px minimum touch target */
+  --content-width: 66rem;
+  --form-width: 30rem;
 }

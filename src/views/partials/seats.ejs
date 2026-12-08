@@ -1,0 +1,2 @@
+<%# One circle per place, filled when taken. The text next to it says the same in words. %>
+<span class="seats<%= locals.large ? ' seats-lg' : '' %>" aria-hidden="true"><% for (let i = 0; i < capacity; i++) { %><span<%- i < taken ? ' class="taken"' : '' %>></span><% } %></span>

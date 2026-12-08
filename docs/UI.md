@@ -38,7 +38,7 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
 - [x] **The focused element is visible.** A `:focus-visible` outline that is not switched off.
   - how I checked: pressed Tab 8 times on `/groups` in Chrome: every focused element (skip link, nav links, sign-out, filter input and button) matched `:focus-visible` and had a solid 3 px outline in `#1a1f2b`.
 - [x] **Text contrast is at least 4.5:1.** Name the tool you measured with.
-  - how I checked: a script I wrote that computes the WCAG 2.x ratio (relative-luminance formula) for each text/background pair in `public/tokens.css`; the ratios are in the comment at the top of that file. The first focus colour measured 2.15:1, so it was changed to the ink colour.
+  - how I checked: `test/contrast.test.js` computes the WCAG 2.x ratio (relative-luminance formula) for every text/background pair the styles use, reading the colours straight from `public/tokens.css`, and fails below 4.5:1 for text and 3:1 for borders and focus. After the 2026-12-08 redesign the lowest text pair is muted on page at 6.34:1, buttons are 7.52:1, and the input border is 3.08:1.
 - [x] **Every input has a label** a screen reader reads, not just placeholder text.
   - how I checked: in Chrome at 380 px on all 6 screens, every visible `input`, `select` and `textarea` has an associated `<label>` (checked with `element.labels`); none relies on a placeholder.
 - [x] **The page has a correct `<title>` and `lang`.**
@@ -62,7 +62,7 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
 
 ## Evidence
 
-Screenshots taken with headless Chrome on 2026-11-19, with test data (a long title, a title with no spaces):
+Screenshots retaken with headless Chrome on 2026-12-08 after the redesign (first taken 2026-11-19), with test data (a long title, a title with no spaces):
 
 ![Groups at 380 px](screens/groups-380.png)
 ![Groups at 768 px](screens/groups-768.png)
