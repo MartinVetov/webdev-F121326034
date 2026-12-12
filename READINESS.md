@@ -89,10 +89,12 @@ How I checked: Chrome DevTools protocol network events with the cache disabled, 
 3. **Email ownership is never verified.** Someone who signs up with another person's email blocks that person from Google sign-in under that email, and there is no password reset (no emails are sent).
 4. **The model is sometimes slower than 5 s when nothing fits.** On the live site on 2026-12-12, topics that match a group got "Suggested by AI" in 1.4 to 3.4 s (4 of 4); a topic with no matching group took over 5 s in 2 of 3 tries and fell back to topic matching, now with a line saying so.
 5. **The browser uses the JSON API only for join and leave.** The other pages post HTML forms to the same services; the `/api` routes for everything else exist and are tested, but the pages do not call them.
-6. **Free hosting sleeps.** The first visit after 15 minutes takes up to about a minute on Render; Neon also sleeps after 5 minutes.
-7. **No backups beyond Neon's defaults,** and no restore has been tried.
-8. **Only one light theme** (a written decision in `docs/UI.md`).
-9. **The four states and the waterfall were measured locally,** not on Render.
+6. **Render does not wait for CI.** Every push to `main` is deployed, even when CI is red; CI only stops a pull request from being merged if nobody merges it red. Fix: deploy only after checks pass, and protect `main`.
+7. **People who only sign in with Google cannot make an MCP token,** because `npm run mcp:token` asks for a password.
+8. **Free hosting sleeps.** The first visit after 15 minutes takes up to about a minute on Render; Neon also sleeps after 5 minutes.
+9. **No backups beyond Neon's defaults,** and no restore has been tried.
+10. **Only one light theme** (a written decision in `docs/UI.md`).
+11. **The four states and the waterfall were measured locally,** not on Render.
 
 ## Model feature in production
 
