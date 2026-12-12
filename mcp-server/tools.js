@@ -72,6 +72,14 @@ const tools = [
             },
             required: ['id']
         }
+    },
+    {
+        name: 'upcoming_sessions',
+        description: 'List the next study sessions (up to 10, soonest first) in every group the signed-in user owns or has joined, with the group, the time in Sofia, the length, the place and the note.',
+        inputSchema: {
+            type: 'object',
+            properties: {}
+        }
     }
 ];
 
@@ -145,7 +153,18 @@ const PROJECT_TOOLS = {
     join_group: async (services, actor, args) => ({
         message: 'You joined this group.',
         group: summary(await services.groups.joinGroup(actor, groupId(args)))
-    })
+    }),
+
+    upcoming_sessions: async (services, actor) =>
+        (await services.studySessions.listMine(actor)).map(session => ({
+            group: session.groupTitle,
+            groupId: session.groupId,
+            when: session.when,
+            startsAt: session.startsAt.toISOString(),
+            minutes: session.durationMinutes,
+            place: session.location,
+            note: session.note
+        }))
 };
 
 async function runProjectTool(name, args) {
@@ -174,6 +193,7 @@ async function executeTool(name, args = {}) {
         case 'list_open_groups':
         case 'get_group':
         case 'join_group':
+        case 'upcoming_sessions':
             return runProjectTool(name, args);
 
         case 'find_lecture': {

@@ -182,3 +182,14 @@ Not yet done / to check by me: leave through the API was not clicked in a browse
 Tool: Claude (Claude Code session)
 
 What happened: on my Windows machine `npm test` and `npm run coverage` reported 0 tests and "100%" coverage. npm runs scripts through `cmd.exe` on Windows, which does not treat single quotes as quotes, so node looked for a file literally named `'test/**/*.test.js'`. The coverage gate passed because there was nothing to measure. The agent changed the globs in `package.json` to escaped double quotes, which work in both `cmd.exe` and `sh`; 183 tests still pass on Linux. Lesson: a coverage gate can pass with zero tests, so check the test count too.
+
+## 2026-12-12 — Study sessions (slice 6)
+Tool: Claude (Claude Code session)
+
+Purpose: The course describes this topic as groups in which the owner plans study sessions and members see what is coming. Our first spec had left sessions out as a non-goal. I asked the agent to add them.
+
+What I decided and told the agent: add sessions, with the MCP tool `upcoming_sessions`.
+
+What the agent did: migration `003_study_sessions.sql`; `src/data/study-sessions.js`; `src/services/study-sessions.js` (only the owner plans and cancels, with the group's row locked; times typed and shown in Sofia time and stored as `timestamptz`, because Render runs in UTC; checks for a real date, a future time within a year, 15 to 480 minutes and a place); an "Upcoming sessions" section and a "Plan a session" form on the group page; "Your next sessions" on the groups page; four `/api` routes; the MCP tool `upcoming_sessions`. New criteria AC-24 to AC-28 in `SPEC.md`, 16 new tests (199 in all), services still at 100% coverage. To check the tests it removed the owner check and then the "time in the future" check: 2 tests failed each time. Checked in Chrome at 380 and 1280 px as owner and as member, and planned a session through the real form.
+
+Not yet done / to check by me: reminders, recurring sessions and editing a session are not built; try planning a session on the live site after merging.

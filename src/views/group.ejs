@@ -50,6 +50,44 @@
   </aside>
 
   <div class="group-body">
+    <section id="sessions" class="sessions-block" aria-labelledby="sessions-title">
+      <h2 id="sessions-title">Upcoming sessions</h2>
+      <% if (sessions.length === 0) { %>
+        <p class="sessions-empty"><%= group.viewerRole === 'owner' ? 'No sessions planned yet. Plan the first one below.' : 'No sessions planned yet. The owner plans them here.' %></p>
+      <% } else { %>
+        <%- include('partials/session-list', { list: sessions, canCancel: group.viewerRole === 'owner' }) %>
+      <% } %>
+
+      <% if (group.viewerRole === 'owner') { %>
+        <details class="plan-session"<%= sessionError ? ' open' : '' %>>
+          <summary>Plan a session</summary>
+          <% if (sessionError) { %>
+            <p class="message message-error" role="alert"><%= sessionError %></p>
+          <% } %>
+          <form method="post" action="/groups/<%= group.id %>/sessions" class="form">
+            <div class="field">
+              <label for="startsAt">Date and time</label>
+              <input id="startsAt" name="startsAt" type="datetime-local" required value="<%= sessionValues.startsAt || '' %>" aria-describedby="startsAt-hint">
+              <p id="startsAt-hint" class="hint">Sofia time.</p>
+            </div>
+            <div class="field">
+              <label for="durationMinutes">Length in minutes</label>
+              <input id="durationMinutes" name="durationMinutes" type="number" required min="15" max="480" step="15" value="<%= sessionValues.durationMinutes || 90 %>">
+            </div>
+            <div class="field">
+              <label for="location">Place</label>
+              <input id="location" name="location" type="text" required maxlength="200" value="<%= sessionValues.location || '' %>" placeholder="Library, room 2 or a meeting link">
+            </div>
+            <div class="field">
+              <label for="note">Note <span class="optional">(optional)</span></label>
+              <input id="note" name="note" type="text" maxlength="300" value="<%= sessionValues.note || '' %>" placeholder="Bring last year's exam">
+            </div>
+            <button class="button" type="submit" data-busy-label="Planning…">Plan session</button>
+          </form>
+        </details>
+      <% } %>
+    </section>
+
     <h2>Members</h2>
     <ul class="members">
       <% for (const member of group.members) { %>

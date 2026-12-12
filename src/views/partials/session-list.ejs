@@ -1,0 +1,19 @@
+<%# A list of study sessions. `showGroup` adds the group's name (for "your next sessions");
+    `canCancel` adds a Cancel button (for the owner on the group page). %>
+<ul class="sessions">
+  <% for (const s of list) { %>
+    <li class="session">
+      <p class="session-when"><time datetime="<%= s.startsAt.toISOString() %>"><%= s.when %></time></p>
+      <% if (locals.showGroup) { %><p class="session-group"><a href="/groups/<%= s.groupId %>#sessions"><%= s.groupTitle %></a></p><% } %>
+      <p class="session-where">
+        <% if (/^https?:\/\//i.test(s.location)) { %><a href="<%= s.location %>" rel="noopener noreferrer" target="_blank"><%= s.location %></a><% } else { %><%= s.location %><% } %>
+      </p>
+      <% if (s.note) { %><p class="session-note"><%= s.note %></p><% } %>
+      <% if (locals.canCancel) { %>
+        <form method="post" action="/groups/<%= s.groupId %>/sessions/<%= s.id %>/cancel" class="session-cancel">
+          <button class="button-link danger-link" type="submit" data-busy-label="Cancelling…">Cancel session <span class="visually-hidden">on <%= s.when %></span></button>
+        </form>
+      <% } %>
+    </li>
+  <% } %>
+</ul>

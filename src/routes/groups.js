@@ -10,13 +10,16 @@ function splitTopics(value) {
 
 // Route handlers read the request and turn a result into a response. Every rule (who may do
 // what, when a group is full) lives in the groups service.
-function groupsRoutes({ groups }) {
+function groupsRoutes({ groups, studySessions }) {
   const router = express.Router();
   const idOf = (req) => Number(req.params.id);
 
-  async function showGroup(req, res, { status = 200, error = null, notice = null } = {}) {
+  async function showGroup(req, res, { status = 200, error = null, notice = null, sessionError = null, sessionValues = {} } = {}) {
     const group = await groups.getGroup(req.user, idOf(req));
-    res.status(status).render('group', { title: group.title, group, error, notice });
+    const sessions = await studySessions.listForGroup(req.user, group.id);
+    res.status(status).render('group', {
+      title: group.title, group, error, notice, sessions, sessionError, sessionValues, timeZone: studySessions.timeZone,
+    });
   }
 
   // A conflict ("This group is full") is shown on the group's own page; any other error
@@ -38,7 +41,8 @@ function groupsRoutes({ groups }) {
   router.get('/groups', requireSignedInPage, async (req, res) => {
     const topic = typeof req.query.topic === 'string' ? req.query.topic : '';
     const list = await groups.listOpenGroups(req.user, { topic });
-    res.render('groups', { title: 'Study groups', groups: list, topic, notice: NOTICES[req.query.notice] ?? null });
+    const mySessions = await studySessions.listMine(req.user);
+    res.render('groups', { title: 'Study groups', groups: list, topic, mySessions, notice: NOTICES[req.query.notice] ?? null });
   });
 
   router.get('/groups/new', requireSignedInPage, (req, res) => {
@@ -74,6 +78,24 @@ function groupsRoutes({ groups }) {
     '/groups/:id/delete',
     groupAction((user, id) => groups.deleteGroup(user, id), () => '/groups?notice=deleted')
   );
+
+  // Study sessions. A wrong time or place is shown next to the form on the group page; who may
+  // plan (only the owner) is decided in the study-sessions service.
+  router.post('/groups/:id/sessions', async (req, res) => {
+    const body = req.body ?? {};
+    try {
+      await studySessions.scheduleSession(req.user, idOf(req), body);
+    } catch (err) {
+      if (!(err instanceof AppError) || err.code !== 'invalid') throw err;
+      return showGroup(req, res, { status: 400, sessionError: err.message, sessionValues: body });
+    }
+    return res.redirect(`/groups/${idOf(req)}?notice=scheduled#sessions`);
+  });
+
+  router.post('/groups/:id/sessions/:sessionId/cancel', async (req, res) => {
+    const groupId = await studySessions.cancelSession(req.user, Number(req.params.sessionId));
+    res.redirect(`/groups/${groupId}?notice=cancelled#sessions`);
+  });
 
   router.get('/groups/:id/edit', requireSignedInPage, async (req, res) => {
     const group = await groups.getGroup(req.user, idOf(req));
@@ -115,6 +137,23 @@ function groupsRoutes({ groups }) {
   router.delete('/api/groups/:id', async (req, res) => {
     await groups.deleteGroup(req.user, idOf(req));
     res.status(204).end();
+  });
+
+  router.get('/api/groups/:id/sessions', async (req, res) => {
+    res.json({ sessions: await studySessions.listForGroup(req.user, idOf(req)) });
+  });
+
+  router.post('/api/groups/:id/sessions', async (req, res) => {
+    res.status(201).json({ session: await studySessions.scheduleSession(req.user, idOf(req), req.body ?? {}) });
+  });
+
+  router.delete('/api/sessions/:sessionId', async (req, res) => {
+    await studySessions.cancelSession(req.user, Number(req.params.sessionId));
+    res.status(204).end();
+  });
+
+  router.get('/api/me/sessions', async (req, res) => {
+    res.json({ sessions: await studySessions.listMine(req.user) });
   });
 
   // Joining is creating a membership; leaving is deleting your own.

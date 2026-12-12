@@ -108,7 +108,7 @@ How I checked: Chrome DevTools protocol network events with the cache disabled, 
 ## MCP server in production
 
 - **Who may call the tools:** whoever has an `MCP_TOKEN`. A token is an ordinary 7-day session of one user, made with `npm run mcp:token -- you@example.com` and that user's password; each tool call acts as that user and can do only what that user may do in the web app. `join_group` has no user argument, so it cannot act for anyone else.
-- **What a token grants:** list open groups, view a group and its members' display names, join a group as that user. It cannot create, change or delete groups, and it cannot read emails.
+- **What a token grants:** list open groups, view a group and its members' display names, join a group as that user, and list the upcoming study sessions of that user's own groups. It cannot create, change or delete groups, and it cannot read emails.
 - **Where it runs:** on the user's own machine over stdio (`npm run mcp`), talking straight to the database in `DATABASE_URL`. It is not exposed on Render. To use it against production you need the Neon connection string on your machine, which is a full database credential, so for now it is meant for development.
 - **Revoking:** signing out with that session, or deleting its row in `auth_sessions`, stops the token at once; it also expires after 7 days.
 - **Limits:** users who only sign in with Google have no password and cannot make a token.
