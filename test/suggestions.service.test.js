@@ -141,10 +141,12 @@ test('AC-17 a model that fails, times out, answers badly or is missing gives the
     await withInterests(svc, ['Algebra']);
     const result = await svc.suggest(me);
     assert.equal(result.source, 'topics', name);
+    assert.equal(result.model, 'failed', name);
     assert.equal(result.suggestions.length, 1, name);
   }
   const noModel = service(null);
   assert.equal((await noModel.suggest(me)).source, 'topics', 'no model configured');
+  assert.equal((await noModel.suggest(me)).model, 'off', 'no model configured');
   assert.ok(console.warn.mock.callCount() >= Object.keys(failures).length, 'failures are reported to the log');
   assert.match(console.warn.mock.calls[0].arguments[0], /using topic matching/);
 });
@@ -156,6 +158,7 @@ test('AC-17 a model that never answers is given up on after the time limit', asy
   const started = Date.now();
   const result = await svc.suggest(me);
   assert.equal(result.source, 'topics');
+  assert.equal(result.model, 'failed', 'a timeout counts as a failure');
   assert.equal(result.suggestions.length, 1);
   assert.ok(Date.now() - started < 2000, 'the wait is bounded');
 });
@@ -213,7 +216,7 @@ test('without topics, or without anything to offer, the model is not called at a
   const model = fakeModel(answerWith([]));
   const svc = service(model);
   await makeGroup('Algebra night', ['Algebra']);
-  assert.deepEqual(await svc.suggest(me), { source: 'topics', suggestions: [], interests: [] });
+  assert.deepEqual(await svc.suggest(me), { source: 'topics', model: 'not-asked', suggestions: [], interests: [] });
   await withInterests(svc, ['Chemistry']);
   const none = service(model);
   await resetGroups();
@@ -247,4 +250,13 @@ test('AC-3 interests and suggestions need a signed-in user', async () => {
   await assert.rejects(svc.getInterests(null), { code: 'unauthenticated' });
   await assert.rejects(svc.setInterests(null, ['a']), { code: 'unauthenticated' });
   await assert.rejects(svc.suggest(null), { code: 'unauthenticated' });
+});
+
+test('AC-17 the result says whether the model answered, said nothing fits, or was not asked', async () => {
+  const a = await makeGroup('Algebra night', ['Algebra']);
+  const ok = service(fakeModel(answerWith([{ groupId: a.id, reason: 'fits' }])));
+  await withInterests(ok, ['Algebra']);
+  assert.equal((await ok.suggest(me)).model, 'ok');
+  const empty = await service(fakeModel(answerWith([]))).suggest(me);
+  assert.deepEqual([empty.source, empty.model, empty.suggestions.length], ['topics', 'no-match', 1], 'an empty answer is not a failure');
 });

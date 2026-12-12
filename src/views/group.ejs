@@ -25,14 +25,14 @@
     </p>
 
     <% if (group.viewerRole === null && group.freePlaces > 0) { %>
-      <form method="post" action="/groups/<%= group.id %>/join">
+      <form method="post" action="/groups/<%= group.id %>/join" data-api-method="POST" data-api-url="/api/groups/<%= group.id %>/members" data-api-done="/groups/<%= group.id %>?notice=joined">
         <button class="button button-block" type="submit" data-busy-label="Joining…">Join this group</button>
       </form>
     <% } else if (group.viewerRole === null) { %>
       <p class="message message-error">This group is full.</p>
     <% } else if (group.viewerRole === 'member') { %>
       <p class="owner">You are a member of this group.</p>
-      <form method="post" action="/groups/<%= group.id %>/leave">
+      <form method="post" action="/groups/<%= group.id %>/leave" data-api-method="DELETE" data-api-url="/api/groups/<%= group.id %>/members/me" data-api-done="/groups?notice=left">
         <button class="button button-secondary button-block" type="submit" data-busy-label="Leaving…">Leave this group</button>
       </form>
     <% } else { %>

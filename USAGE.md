@@ -2,6 +2,19 @@
 
 One row per agent session. In Gemini CLI, type `/stats` before you quit and copy the input and output tokens. Copilot shows credits instead of tokens: write those in the credits column. The free tier charges nothing, so record what the session **would cost at the provider's published list price**, and note once below the table which price list you used. Leave the cost empty for rows that only show credits.
 
+## Sessions
+
+| Date | Tool | Model | What the session did | Input tokens | Output tokens | Cost (USD) |
+|---|---|---|---|---:|---:|---:|
+| 2026-11-19 | Claude (Claude Code session) | Claude Sonnet 5.5 | Exercise 2 spec and setup; slices 1 to 5; Dockerfile; first UI checks | not recorded | not recorded | |
+| 2026-11-20 | Claude (Claude Code session) | Claude Sonnet 5.5 | UI states, keyboard flow and model states checked in Chrome | not recorded | not recorded | |
+| 2026-11-29 | Claude (Claude Code session) | Claude Opus 5.5 | Account linking decision (AC-12), CI Postgres, dark-mode decision, first push, `render.yaml` | not recorded | not recorded | |
+| 2026-12-01 | Claude (Claude Code session) | Claude Opus 5.5 | First deployment: `READINESS.md`, `liveUrl`, security headers | not recorded | not recorded | |
+| 2026-12-08 | Claude (Claude Code session) | Claude Opus 5.5 | Interface redesign; paper-style document; Gemini timeout fix | not recorded | not recorded | |
+| 2026-12-12 | Claude (Claude Code session) | Claude Opus 5.5 | Review against the defence page; `USAGE.md`, model failure message, API use from the browser | not recorded | not recorded | |
+
+The Claude sessions ran in the claude.ai app, which does not show a `/stats` token count per session, so the token and cost cells are left empty rather than guessed. The dates and the work match the entries in `AGENT_LOG.md`.
+
 ## Exercise 1 — AI Usage
 
 ### Tools Used

@@ -81,9 +81,11 @@ function createSuggestionsService({ pool, model, timeoutMs }) {
     return topics.namesForUser(pool, actor.id);
   }
 
-  // The checked suggestions from the model, or null when there is no usable answer.
+  // What the model said, as { status, suggestions }. status: 'ok' (usable suggestions),
+  // 'no-match' (it answered that nothing fits), 'failed' (error, timeout or a bad answer),
+  // or 'off' (no model configured).
   async function askModel(interests, candidates) {
-    if (!model) return null;
+    if (!model) return { status: 'off' };
     // Only these fields leave the app: topic names, and each group's id, title, topics and
     // free places. Never an email, a display name or a member list.
     const input = {
@@ -93,10 +95,10 @@ function createSuggestionsService({ pool, model, timeoutMs }) {
     try {
       const parsed = JSON.parse(await withTimeout(model.suggest(input), limit));
       const checked = checkAnswer(parsed, new Map(candidates.map((g) => [g.id, g])));
-      return checked.length ? checked : null;
+      return checked.length ? { status: 'ok', suggestions: checked } : { status: 'no-match' };
     } catch (err) {
       console.warn(`Suggestions: the model failed (${err.message}); using topic matching`);
-      return null;
+      return { status: 'failed' };
     }
   }
 
@@ -105,10 +107,13 @@ function createSuggestionsService({ pool, model, timeoutMs }) {
     requireActor(actor);
     const interests = await topics.namesForUser(pool, actor.id);
     const candidates = await groups.listCandidates(pool, { userId: actor.id, limit: MAX_CANDIDATES });
-    if (interests.length === 0 || candidates.length === 0) return { source: 'topics', suggestions: [], interests };
-    const fromModel = await askModel(interests, candidates);
-    if (fromModel) return { source: 'ai', suggestions: fromModel, interests };
-    return { source: 'topics', suggestions: rankByTopics(candidates, interests), interests };
+    // `model` tells the page what happened, so it can say when the model failed.
+    if (interests.length === 0 || candidates.length === 0) {
+      return { source: 'topics', model: 'not-asked', suggestions: [], interests };
+    }
+    const answer = await askModel(interests, candidates);
+    if (answer.status === 'ok') return { source: 'ai', model: 'ok', suggestions: answer.suggestions, interests };
+    return { source: 'topics', model: answer.status, suggestions: rankByTopics(candidates, interests), interests };
   }
 
   return { getInterests, setInterests, suggest };

@@ -36,7 +36,7 @@ How I checked: the behaviour without each variable is in `src/server.js` (`googl
 
 | Failure | What the user sees | How I checked |
 |---|---|---|
-| The model is slow (over 5 s) or answers with an error | the topic-match list, labelled "Suggested by topic match"; no error box | tests in `test/suggestions.service.test.js` (AC-17) with a fake model that hangs or throws; in Chrome with a fake that throws a 429 |
+| The model is slow (over 5 s) or answers with an error | the topic-match list, labelled "Suggested by topic match", under the line "The AI could not suggest groups right now, so these are matched by shared topics instead." | tests in `test/suggestions.service.test.js` (AC-17) with a fake model that hangs or throws; in Chrome with a fake that throws a 429 |
 | The model answers with ids it was not offered, or with no JSON | those entries are dropped; if nothing is left, topic matching | `test/suggestions.service.test.js` |
 | Google is down or the user cancels at Google | the sign-in page with "Google sign-in failed. Please try again" or "…was cancelled" | `test/google-signin.web.test.js` (AC-14) with a fake Google |
 | An unexpected server error | a page "Something went wrong. Please try again." with status 500; the details go to the log, not the page | `test/web.test.js` |
@@ -87,11 +87,12 @@ How I checked: Chrome DevTools protocol network events with the cache disabled, 
 1. **No rate limit on sign-in.** Someone can try passwords as fast as the server answers. scrypt slows each try a little, but there is no lockout.
 2. **No CSRF token.** Forms rely on `SameSite=Lax` cookies, which stop cross-site posts in current browsers but not in old ones, and not from a sibling subdomain.
 3. **Email ownership is never verified.** Someone who signs up with another person's email blocks that person from Google sign-in under that email, and there is no password reset (no emails are sent).
-4. **Real Google sign-in and real Gemini not yet confirmed on the live site.** Both are tested only with fakes; the model name `gemini-3.5-flash` was taken from the pricing page, not from a real call.
-5. **Free hosting sleeps.** The first visit after 15 minutes takes up to about a minute on Render; Neon also sleeps after 5 minutes.
-6. **No backups beyond Neon's defaults,** and no restore has been tried.
-7. **Only one light theme** (a written decision in `docs/UI.md`).
-8. **The four states and the waterfall were measured locally,** not on Render.
+4. **The model is sometimes slower than 5 s when nothing fits.** On the live site on 2026-12-12, topics that match a group got "Suggested by AI" in 1.4 to 3.4 s (4 of 4); a topic with no matching group took over 5 s in 2 of 3 tries and fell back to topic matching, now with a line saying so.
+5. **The browser uses the JSON API only for join and leave.** The other pages post HTML forms to the same services; the `/api` routes for everything else exist and are tested, but the pages do not call them.
+6. **Free hosting sleeps.** The first visit after 15 minutes takes up to about a minute on Render; Neon also sleeps after 5 minutes.
+7. **No backups beyond Neon's defaults,** and no restore has been tried.
+8. **Only one light theme** (a written decision in `docs/UI.md`).
+9. **The four states and the waterfall were measured locally,** not on Render.
 
 ## Model feature in production
 
@@ -100,7 +101,7 @@ How I checked: Chrome DevTools protocol network events with the cache disabled, 
 - **Free tier and privacy:** on Gemini's free tier Google may use requests to improve its products; on the paid tier it does not. This deployment uses the free tier, so only the data above should ever be sent.
 - **Cost of one call:** the largest request (8 topics, 50 groups) is 7,590 characters, about 1,900 input tokens; the longest answer is about 220 tokens, plus thinking tokens, which are billed as output. At the paid list price for Gemini 3.5 Flash, $1.50 per 1M input tokens and $9.00 per 1M output tokens (Google's Gemini API pricing page, read 2026-12-01), that is about $0.003 for the input and $0.002 to $0.011 for the output, so roughly 0.5 to 1.4 cents per call at most. On the free tier it costs nothing until the rate limit. How I checked: built the largest request with the real client and a fake `fetch`, and measured its length (tokens estimated at 4 characters each).
 - **When the provider is down, slow or rate-limited (429):** after 5 s, or on any error, the page shows the topic-match list labelled "Suggested by topic match"; the user is not shown an error. How I checked: AC-17 tests, and Chrome with a fake model that throws a 429.
-- **Not yet checked:** a real call from the live site, and how long it takes.
+- **Checked on the live site (2026-12-12):** from a signed-in browser, topics "functions, derivatives" got Calculus I and Calculus II labelled "Suggested by AI" in 1.4 to 3.4 s, 4 times out of 4. Before the fix of 2026-12-08 (thinking level "minimal"), every call took over 5 s and fell back.
 
 ## MCP server in production
 
