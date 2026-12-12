@@ -27,7 +27,7 @@ const TEXT = [
   ['ink', 'surface'], ['ink', 'page'], ['muted', 'surface'], ['muted', 'page'],
   ['brand', 'surface'], ['brand', 'page'], ['brand', 'brand-tint'], ['brand-hover', 'brand-tint'],
   ['brand-ink', 'brand'], ['brand-ink', 'brand-hover'], ['ink', 'chalk'], ['ink', 'brand-tint'],
-  ['danger', 'danger-bg'], ['danger', 'surface'], ['brand-ink', 'danger'], ['success-ink', 'success-bg'],
+  ['danger', 'danger-bg'], ['danger', 'surface'], ['brand-ink', 'danger'], ['success-ink', 'success-bg'], ['warning-ink', 'warning-bg'],
 ];
 const NON_TEXT = [['border', 'surface'], ['focus', 'surface'], ['focus', 'page'], ['brand', 'surface']];
 

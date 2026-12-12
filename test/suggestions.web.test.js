@@ -71,7 +71,11 @@ test('AC-17 when the model fails the page answers 200 with "Suggested by topic m
     assert.match(res.text, /Suggested by topic match/);
     assert.match(res.text, /Shares your topics: Algebra/);
     assert.ok(!res.text.includes('Suggested by AI'));
+    assert.match(res.text, /role="status">The AI could not suggest groups right now, so these are matched by shared topics instead\./);
   }
+  answer = () => JSON.stringify({ suggestions: [] });
+  const noneFits = await post('/suggestions');
+  assert.ok(!noneFits.text.includes('could not suggest'), 'an answer that nothing fits is not shown as a failure');
 });
 
 test('AC-17 the page works with no model configured', async () => {
@@ -83,6 +87,7 @@ test('AC-17 the page works with no model configured', async () => {
     const res = await request(plain.base, '/suggestions', { method: 'POST', cookie: c });
     assert.equal(res.status, 200);
     assert.match(res.text, /Suggested by topic match/);
+    assert.match(res.text, /AI suggestions are switched off/);
   } finally {
     await plain.close();
   }

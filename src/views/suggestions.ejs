@@ -32,6 +32,11 @@
         <button class="button" type="submit" data-busy-label="Asking for suggestions…">Suggest groups</button>
       </form>
 
+      <% if (result && result.model === 'failed') { %>
+        <p class="message message-warning" role="status">The AI could not suggest groups right now, so these are matched by shared topics instead.</p>
+      <% } else if (result && result.model === 'off') { %>
+        <p class="message message-warning" role="status">AI suggestions are switched off, so these groups are matched by shared topics.</p>
+      <% } %>
       <% if (result) { %>
         <% if (result.interests.length === 0) { %>
           <p class="empty">Add at least one topic above, save it, then ask again.</p>

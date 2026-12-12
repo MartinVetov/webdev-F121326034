@@ -131,6 +131,7 @@ main {
 }
 .message-error { color: var(--color-danger); background: var(--color-danger-bg); }
 .message-success { color: var(--color-success-ink); background: var(--color-success-bg); }
+.message-warning { color: var(--color-warning-ink); background: var(--color-warning-bg); }
 
 /* Buttons and forms ------------------------------------------------------- */
 
