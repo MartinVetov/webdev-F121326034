@@ -38,8 +38,8 @@ const call = async (name, args) => {
 };
 const members = (id = group.id) => count(pool, 'memberships', 'group_id = $1', [id]);
 
-test('AC-19 the tool list has the three project tools and the two lecture tools, each with a real description', () => {
-  assert.deepEqual(tools.map((t) => t.name).sort(), ['count_lectures', 'find_lecture', 'get_group', 'join_group', 'list_open_groups']);
+test('AC-19 the tool list has the four project tools and the two lecture tools, each with a real description', () => {
+  assert.deepEqual(tools.map((t) => t.name).sort(), ['count_lectures', 'find_lecture', 'get_group', 'join_group', 'list_open_groups', 'upcoming_sessions']);
   for (const tool of tools) {
     assert.ok(tool.description.length >= 20, `${tool.name} needs a description of at least 20 characters`);
     assert.equal(tool.inputSchema.type, 'object');
@@ -142,7 +142,7 @@ test('AC-21 a missing, invalid or expired token is refused by every project tool
   await pool.query(`UPDATE auth_sessions SET expires_at = now() - interval '1 minute' WHERE user_id = (SELECT id FROM users WHERE email = 'old@example.com')`);
   for (const token of [undefined, '', 'not-a-token', expired]) {
     useRuntime({ services, token });
-    for (const [name, args] of [['list_open_groups', {}], ['get_group', { id: group.id }], ['join_group', { id: group.id }]]) {
+    for (const [name, args] of [['list_open_groups', {}], ['get_group', { id: group.id }], ['join_group', { id: group.id }], ['upcoming_sessions', {}]]) {
       const res = await call(name, args);
       assert.equal(res.isError, true, `${name} with token ${JSON.stringify(token)}`);
       assert.match(res.text, /Not signed in: MCP_TOKEN is missing, invalid or expired/);
@@ -155,6 +155,28 @@ test('AC-21 a token after the person signed out stops working', async () => {
   await services.auth.signOut(anaToken);
   assert.equal((await call('join_group', { id: group.id })).isError, true);
   assert.equal(await members(), 1);
+});
+
+test('AC-28 upcoming_sessions lists the sessions of the groups the token\'s user is in, soonest first, in Sofia time', async () => {
+  const fixedNow = new Date();
+  const later = (days) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Sofia', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(fixedNow.getTime() + days * 864e5)).map((x) => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  };
+  assert.deepEqual(JSON.parse((await call('upcoming_sessions', {})).text), [], 'nothing yet');
+  const other = await services.groups.createGroup(owner, { title: 'Physics lab', capacity: 3, topics: ['Physics'] });
+  await services.studySessions.scheduleSession(owner, group.id, { startsAt: later(3), durationMinutes: 90, location: 'Room 2', note: 'Old exams' });
+  await services.studySessions.scheduleSession(owner, other.id, { startsAt: later(1), durationMinutes: 60, location: 'Lab' });
+  await services.groups.joinGroup(ana, group.id);
+  const res = await call('upcoming_sessions');
+  assert.equal(res.isError, false);
+  const list = JSON.parse(res.text);
+  assert.deepEqual(list.map((s) => [s.group, s.place, s.minutes, s.note]), [['Linear algebra', 'Room 2', 90, 'Old exams']], 'only groups Ana is in');
+  assert.match(list[0].when, /^\w{3} \d{1,2} \w{3}, \d{2}:\d{2}–\d{2}:\d{2}$/);
+  assert.match(list[0].startsAt, /Z$/);
+  await services.groups.joinGroup(ana, other.id);
+  assert.deepEqual(JSON.parse((await call('upcoming_sessions')).text).map((s) => s.group), ['Physics lab', 'Linear algebra'], 'soonest first');
 });
 
 test('an unexpected failure is a generic tool error and is logged to stderr, not shown', async () => {

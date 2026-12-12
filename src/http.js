@@ -13,6 +13,8 @@ const NOTICES = {
   updated: 'Group updated.',
   interests: 'Your topics were saved.',
   deleted: 'Group deleted.',
+  scheduled: 'Session planned.',
+  cancelled: 'Session cancelled.',
   googleconnected: 'Your Google account is connected. You can now sign in with Google.',
 };
 

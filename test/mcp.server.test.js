@@ -60,12 +60,12 @@ function run(lines, env = {}, file = SERVER, args = []) {
 
 const textOf = (reply) => reply.result.content[0].text;
 
-test('AC-19 over stdio the server lists the three project tools and the two lecture tools with real descriptions', async () => {
+test('AC-19 over stdio the server lists the four project tools and the two lecture tools with real descriptions', async () => {
   const { replies, code } = await run([rpc(1, 'initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 't', version: '1' } }), rpc(2, 'tools/list')]);
   assert.equal(code, 0);
   assert.equal(replies[0].result.capabilities.tools !== undefined, true);
   const list = replies[1].result.tools;
-  assert.deepEqual(list.map((t) => t.name).sort(), ['count_lectures', 'find_lecture', 'get_group', 'join_group', 'list_open_groups']);
+  assert.deepEqual(list.map((t) => t.name).sort(), ['count_lectures', 'find_lecture', 'get_group', 'join_group', 'list_open_groups', 'upcoming_sessions']);
   assert.ok(list.every((t) => t.description.length >= 20));
 });
 

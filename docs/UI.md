@@ -82,6 +82,11 @@ More screenshots from 2026-11-20 (the four states, the model feature thinking an
 ![Model answer, labelled](screens/state-model-ai.png)
 ![Model failed, fallback](screens/state-model-fallback.png)
 
+Study sessions (added 2026-12-12), checked in Chrome at 380 and 1280 px as owner and as member: no overflow, no target under 44 px, every field labelled, and a session planned through the real form appears in time order with "Session planned.":
+
+![Group page with sessions, as the owner](screens/sessions-owner-1280.png)
+![Your next sessions on a phone](screens/sessions-member-380.png)
+
 All checks used a fake model, not Gemini. Only dark mode is left unticked: it needs a decision from the project owner.
 
 <!-- Screenshots of at least the four states of one screen, and of the model feature

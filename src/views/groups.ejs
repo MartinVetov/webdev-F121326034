@@ -6,6 +6,13 @@
   </div>
 </div>
 
+<% if (mySessions.length) { %>
+  <section class="my-sessions" aria-labelledby="my-sessions-title">
+    <h2 id="my-sessions-title">Your next sessions</h2>
+    <%- include('partials/session-list', { list: mySessions, showGroup: true }) %>
+  </section>
+<% } %>
+
 <form method="get" action="/groups" class="filter" role="search">
   <div class="field">
     <label for="topic">Filter by topic</label>

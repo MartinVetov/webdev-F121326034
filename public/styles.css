@@ -358,3 +358,36 @@ p.empty { padding: var(--space-5) var(--space-6); color: var(--color-muted); }
 @media (prefers-reduced-motion: no-preference) {
   .button, .card, .site-nav a { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
 }
+
+/* Study sessions ----------------------------------------------------------- */
+
+.sessions-block { margin-bottom: var(--space-8); }
+.sessions { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-3); }
+.session {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line); border-left: 4px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  display: grid; gap: var(--space-1);
+}
+.session p { margin: 0; overflow-wrap: anywhere; }
+.session-when { font-weight: 650; }
+.session-group a { font-weight: 600; }
+.session-where, .session-note { color: var(--color-muted); }
+.session-cancel { margin: 0; }
+.danger-link { color: var(--color-danger); }
+.sessions-empty { color: var(--color-muted); }
+.plan-session { margin-top: var(--space-4); }
+.plan-session summary {
+  display: inline-flex; align-items: center; min-height: var(--target-min);
+  font-weight: 650; color: var(--color-brand); cursor: pointer;
+}
+.plan-session .form { margin-top: var(--space-3); }
+.plan-session .message { margin: var(--space-3) 0 0; }
+.optional { font-weight: 400; color: var(--color-muted); }
+.my-sessions { margin-bottom: var(--space-8); max-width: 40rem; }
+.my-sessions h2 { font-size: var(--text-lg); }
+button.button-link {
+  font: inherit; background: none; border: 0; cursor: pointer; padding: 0;
+  text-decoration: underline; text-underline-offset: 0.18em;
+}
