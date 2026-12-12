@@ -177,3 +177,8 @@ What the agent did: (1) found that CI on `main` failed on every merge only becau
 What went wrong or was found late: the first version of the API handler ignored a submission that another script had already stopped, and sent the request anyway; the browser check caught it. The first failure message said "did not answer in time" even for errors that were not timeouts.
 
 Not yet done / to check by me: leave through the API was not clicked in a browser (same code path as join); the other pages still post forms rather than call the API; prepare the answers for the defence questions.
+
+## 2026-12-12 — `npm test` found no tests on Windows
+Tool: Claude (Claude Code session)
+
+What happened: on my Windows machine `npm test` and `npm run coverage` reported 0 tests and "100%" coverage. npm runs scripts through `cmd.exe` on Windows, which does not treat single quotes as quotes, so node looked for a file literally named `'test/**/*.test.js'`. The coverage gate passed because there was nothing to measure. The agent changed the globs in `package.json` to escaped double quotes, which work in both `cmd.exe` and `sh`; 183 tests still pass on Linux. Lesson: a coverage gate can pass with zero tests, so check the test count too.

@@ -12,8 +12,8 @@
   "scripts": {
     "start": "node src/server.js",
     "migrate": "node src/data/migrate.js",
-    "test": "node --test --test-concurrency=1 'test/**/*.test.js'",
-    "coverage": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include='src/services/**' --test-coverage-exclude='test/**' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 'test/**/*.test.js' && node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='test/**' --test-coverage-lines=80 'test/**/*.test.js'",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "coverage": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include=\"src/services/**\" --test-coverage-exclude=\"test/**\" --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 \"test/**/*.test.js\" && node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"test/**\" --test-coverage-lines=80 \"test/**/*.test.js\"",
     "mcp": "node mcp-server/server.js",
     "mcp:token": "node mcp-server/issue-token.js"
   },
