@@ -59,3 +59,52 @@ test('an answer with no text is an error', async () => {
     await assert.rejects(gemini.suggest(INPUT), /no text/);
   }
 });
+
+// Google is sometimes busy (503) or slow; one quick retry is usually enough.
+function sequence(...steps) {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    const step = steps[Math.min(calls.length, steps.length) - 1];
+    return step(options);
+  };
+  return { calls, gemini: createGeminiClient({ apiKey: KEY, model: 'm', fetchImpl, attemptMs: 50, pauseMs: 1 }) };
+}
+const busy = () => new Response('overloaded', { status: 503 });
+// Never answers. The extra timer only keeps the test process alive: AbortSignal.timeout does not.
+const hang = (options) => new Promise((resolve, reject) => {
+  const alive = setTimeout(() => {}, 5000);
+  options.signal.addEventListener('abort', () => { clearTimeout(alive); reject(options.signal.reason); });
+});
+
+test('a busy answer (503) is tried again, and the second answer is used', async () => {
+  const { calls, gemini } = sequence(busy, () => reply('{"suggestions":[]}'));
+  assert.equal(await gemini.suggest(INPUT), '{"suggestions":[]}');
+  assert.equal(calls.length, 2);
+});
+
+test('a try that takes too long is stopped and tried again', async () => {
+  const { calls, gemini } = sequence(hang, () => reply('ok'));
+  assert.equal(await gemini.suggest(INPUT), 'ok');
+  assert.equal(calls.length, 2);
+});
+
+test('it gives up after three tries and says why', async () => {
+  const { calls, gemini } = sequence(busy);
+  await assert.rejects(gemini.suggest(INPUT), /Gemini answered 503/);
+  assert.equal(calls.length, 3);
+  const slow = sequence(hang);
+  await assert.rejects(slow.gemini.suggest(INPUT), /took too long/);
+  assert.equal(slow.calls.length, 3);
+});
+
+test('an answer that will not get better is not tried again (bad key, bad request, network error)', async () => {
+  for (const status of [400, 403]) {
+    const { calls, gemini } = sequence(() => new Response('no', { status }));
+    await assert.rejects(gemini.suggest(INPUT), new RegExp(`answered ${status}`));
+    assert.equal(calls.length, 1);
+  }
+  const { calls, gemini } = sequence(() => { throw new TypeError('fetch failed'); });
+  await assert.rejects(gemini.suggest(INPUT), /fetch failed/);
+  assert.equal(calls.length, 1);
+});
