@@ -14,6 +14,13 @@ const { suggestionsRoutes } = require('./routes/suggestions');
 function createApp({ services }) {
   const app = express();
   app.disable('x-powered-by');
+  // For form fields: when the last error was about this field, mark it invalid, point it at the
+  // error sentence (and its hint, if any) and put the cursor there.
+  app.locals.fieldState = (errorField, name, { errorId = 'form-error', hintId = null } = {}) => {
+    const describedBy = [errorField === name ? errorId : null, hintId].filter(Boolean).join(' ');
+    const invalid = errorField === name ? ' aria-invalid="true" autofocus' : '';
+    return `${describedBy ? ` aria-describedby="${describedBy}"` : ''}${invalid}`;
+  };
   app.use(securityHeaders);
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));

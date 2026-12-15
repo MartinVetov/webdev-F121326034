@@ -14,11 +14,11 @@ function groupsRoutes({ groups, studySessions }) {
   const router = express.Router();
   const idOf = (req) => Number(req.params.id);
 
-  async function showGroup(req, res, { status = 200, error = null, notice = null, sessionError = null, sessionValues = {} } = {}) {
+  async function showGroup(req, res, { status = 200, error = null, notice = null, sessionError = null, sessionField = null, sessionValues = {} } = {}) {
     const group = await groups.getGroup(req.user, idOf(req));
     const sessions = await studySessions.listForGroup(req.user, group.id);
     res.status(status).render('group', {
-      title: group.title, group, error, notice, sessions, sessionError, sessionValues, timeZone: studySessions.timeZone,
+      title: group.title, group, error, notice, sessions, sessionError, sessionField, sessionValues, timeZone: studySessions.timeZone,
     });
   }
 
@@ -58,7 +58,7 @@ function groupsRoutes({ groups, studySessions }) {
       if (!(err instanceof AppError) || err.code === 'unauthenticated') throw err;
       return res
         .status(statusFor(err))
-        .render('group-new', { title: 'New study group', error: err.message, values: body, notice: null });
+        .render('group-new', { title: 'New study group', error: err.message, errorField: err.field, values: body, notice: null });
     }
   });
 
@@ -87,7 +87,7 @@ function groupsRoutes({ groups, studySessions }) {
       await studySessions.scheduleSession(req.user, idOf(req), body);
     } catch (err) {
       if (!(err instanceof AppError) || err.code !== 'invalid') throw err;
-      return showGroup(req, res, { status: 400, sessionError: err.message, sessionValues: body });
+      return showGroup(req, res, { status: 400, sessionError: err.message, sessionField: err.field, sessionValues: body });
     }
     return res.redirect(`/groups/${idOf(req)}?notice=scheduled#sessions`);
   });
@@ -113,7 +113,7 @@ function groupsRoutes({ groups, studySessions }) {
       const group = await groups.getGroup(req.user, idOf(req));
       return res
         .status(statusFor(err))
-        .render('group-edit', { title: `Edit ${group.title}`, group, error: err.message, values: body, notice: null });
+        .render('group-edit', { title: `Edit ${group.title}`, group, error: err.message, errorField: err.field, values: body, notice: null });
     }
   });
 

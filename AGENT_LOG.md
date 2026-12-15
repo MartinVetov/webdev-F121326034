@@ -193,3 +193,12 @@ What I decided and told the agent: add sessions, with the MCP tool `upcoming_ses
 What the agent did: migration `003_study_sessions.sql`; `src/data/study-sessions.js`; `src/services/study-sessions.js` (only the owner plans and cancels, with the group's row locked; times typed and shown in Sofia time and stored as `timestamptz`, because Render runs in UTC; checks for a real date, a future time within a year, 15 to 480 minutes and a place); an "Upcoming sessions" section and a "Plan a session" form on the group page; "Your next sessions" on the groups page; four `/api` routes; the MCP tool `upcoming_sessions`. New criteria AC-24 to AC-28 in `SPEC.md`, 16 new tests (199 in all), services still at 100% coverage. To check the tests it removed the owner check and then the "time in the future" check: 2 tests failed each time. Checked in Chrome at 380 and 1280 px as owner and as member, and planned a session through the real form.
 
 Not yet done / to check by me: reminders, recurring sessions and editing a session are not built; try planning a session on the live site after merging.
+
+## 2026-12-15 — Usability fixes; a 3-minute defence script
+Tool: Claude (Claude Code session)
+
+Purpose: Colleagues said the defences are about 3 minutes: a demo and one question about the code. I asked for a script to start with, and for the interface to follow good practice.
+
+What the agent did: wrote a 3-minute script at the top of the preparation doc (opening words, a one-minute demo with Google sign-in and the AI suggestions, three files with one sentence each: `joinGroup`, `askModel`, Google `complete`). In the app: an `AppError` can name its form field; the page then marks that field `aria-invalid`, links it to the error sentence and puts the cursor there (group form, sign-up, session form, topics). Leaving a group and cancelling a session ask first. Error pages have headings by status. A real icon. 7 new tests (206 in all), services at 100%. Checked in Chrome at 380 px: focus lands on the field, the red border shows under focus (the first version lost it to the focus style), the confirm steps open and close, no CSP errors.
+
+Not yet done / to check by me: practise the script against a clock; try the confirm steps on my phone.

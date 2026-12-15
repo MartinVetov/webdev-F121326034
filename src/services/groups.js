@@ -10,18 +10,18 @@ function requireActor(actor) {
   if (!actor) throw new AppError('unauthenticated', 'Sign in to continue');
 }
 
-function invalid(message) {
-  return new AppError('invalid', message);
+function invalid(message, field = null) {
+  return new AppError('invalid', message, { field });
 }
 
 function parseGroupInput(input) {
   const title = String(input.title ?? '').trim();
-  if (title.length < 3 || title.length > 100) throw invalid('Title must be 3 to 100 characters');
+  if (title.length < 3 || title.length > 100) throw invalid('Title must be 3 to 100 characters', 'title');
   const description = String(input.description ?? '').trim();
-  if (description.length > 1000) throw invalid('Description must be 1000 characters or fewer');
+  if (description.length > 1000) throw invalid('Description must be 1000 characters or fewer', 'description');
   const capacity = Number(input.capacity);
   if (!Number.isInteger(capacity) || capacity < 2 || capacity > 50) {
-    throw invalid('Places must be a whole number from 2 to 50');
+    throw invalid('Places must be a whole number from 2 to 50', 'capacity');
   }
   return { title, description, capacity, topicNames: cleanTopics(input.topics) };
 }
@@ -117,7 +117,7 @@ function createGroupsService({ pool }) {
     await withTransaction(pool, async (client) => {
       const group = await lockOwnedGroup(client, actor, id);
       if ((await groups.countMembers(client, group.id)) > capacity) {
-        throw invalid('Places cannot be fewer than the current members');
+        throw invalid('Places cannot be fewer than the current members', 'capacity');
       }
       await groups.update(client, { id: group.id, title, description, capacity });
       await groups.clearTopics(client, group.id);

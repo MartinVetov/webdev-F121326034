@@ -32,9 +32,13 @@
       <p class="message message-error">This group is full.</p>
     <% } else if (group.viewerRole === 'member') { %>
       <p class="owner">You are a member of this group.</p>
-      <form method="post" action="/groups/<%= group.id %>/leave" data-api-method="DELETE" data-api-url="/api/groups/<%= group.id %>/members/me" data-api-done="/groups?notice=left">
-        <button class="button button-secondary button-block" type="submit" data-busy-label="Leaving…">Leave this group</button>
-      </form>
+      <details class="confirm">
+        <summary class="button button-secondary button-block">Leave this group</summary>
+        <p>You give up your place. If the group fills up, you may not get it back.</p>
+        <form method="post" action="/groups/<%= group.id %>/leave" data-api-method="DELETE" data-api-url="/api/groups/<%= group.id %>/members/me" data-api-done="/groups?notice=left">
+          <button class="button button-danger button-block" type="submit" data-busy-label="Leaving…">Yes, leave the group</button>
+        </form>
+      </details>
     <% } else { %>
       <p class="owner">You own this group.</p>
       <a class="button button-secondary button-block" href="/groups/<%= group.id %>/edit">Edit group</a>
@@ -62,25 +66,25 @@
         <details class="plan-session"<%= sessionError ? ' open' : '' %>>
           <summary>Plan a session</summary>
           <% if (sessionError) { %>
-            <p class="message message-error" role="alert"><%= sessionError %></p>
+            <p id="session-error" class="message message-error" role="alert"><%= sessionError %></p>
           <% } %>
           <form method="post" action="/groups/<%= group.id %>/sessions" class="form">
             <div class="field">
               <label for="startsAt">Date and time</label>
-              <input id="startsAt" name="startsAt" type="datetime-local" required value="<%= sessionValues.startsAt || '' %>" aria-describedby="startsAt-hint">
+              <input id="startsAt" name="startsAt" type="datetime-local" required value="<%= sessionValues.startsAt || '' %>"<%- fieldState(sessionField, 'startsAt', { errorId: 'session-error', hintId: 'startsAt-hint' }) %>>
               <p id="startsAt-hint" class="hint">Sofia time.</p>
             </div>
             <div class="field">
               <label for="durationMinutes">Length in minutes</label>
-              <input id="durationMinutes" name="durationMinutes" type="number" required min="15" max="480" step="15" value="<%= sessionValues.durationMinutes || 90 %>">
+              <input id="durationMinutes" name="durationMinutes" type="number" required min="15" max="480" step="15" value="<%= sessionValues.durationMinutes || 90 %>"<%- fieldState(sessionField, 'durationMinutes', { errorId: 'session-error' }) %>>
             </div>
             <div class="field">
               <label for="location">Place</label>
-              <input id="location" name="location" type="text" required maxlength="200" value="<%= sessionValues.location || '' %>" placeholder="Library, room 2 or a meeting link">
+              <input id="location" name="location" type="text" required maxlength="200" value="<%= sessionValues.location || '' %>"<%- fieldState(sessionField, 'location', { errorId: 'session-error' }) %> placeholder="Library, room 2 or a meeting link">
             </div>
             <div class="field">
               <label for="note">Note <span class="optional">(optional)</span></label>
-              <input id="note" name="note" type="text" maxlength="300" value="<%= sessionValues.note || '' %>" placeholder="Bring last year's exam">
+              <input id="note" name="note" type="text" maxlength="300" value="<%= sessionValues.note || '' %>"<%- fieldState(sessionField, 'note', { errorId: 'session-error' }) %> placeholder="Bring last year's exam">
             </div>
             <button class="button" type="submit" data-busy-label="Planning…">Plan session</button>
           </form>

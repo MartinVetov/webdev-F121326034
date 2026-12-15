@@ -24,7 +24,7 @@ function authRoutes({ auth }) {
       if (!(err instanceof AppError)) throw err;
       return res
         .status(statusFor(err))
-        .render(view, { title, error: err.message, values: { email: body.email, displayName: body.displayName }, notice: null });
+        .render(view, { title, error: err.message, errorField: err.field, values: { email: body.email, displayName: body.displayName }, notice: null });
     }
   };
 
