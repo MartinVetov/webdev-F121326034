@@ -211,3 +211,10 @@ Purpose: I sent screenshots of three things I did not want anywhere: the browser
 What the agent did: forms are checked by `public/app.js` and each problem is written under its field (server errors too); only errors about no single field stay above the form. Confirmations are a toast in the corner that closes itself; the welcome banner was removed. The AI fallback is a quiet grey line, and "Suggested by AI / by topic match" is said once above the list. It found that the live `/api/suggestions` had timed out at 5.07 s four times in a row with Gemini 3.5 Flash, and switched the default model to Gemini 3.5 Flash-Lite, Google's low-latency model, which is also about four times cheaper (at most about 0.4 cents per call). It also removed `step="15"` from the session length, which made the browser reject 50 minutes. 3 new tests (209 in all), services at 100%. Checked in headless Chrome: empty sign-up, a 50-minute session with its toast, a server error under its field, the suggestions fallback.
 
 Not yet done / to check by me: set `MODEL_NAME=gemini-3.5-flash-lite` in Render's Environment (Render may keep the old value) and try "Suggest groups" on the live site.
+
+## 2026-12-15 — Gemini is busy half the time: a quick second try
+Tool: Claude (Claude Code session)
+
+What happened: after the switch to Gemini 3.5 Flash-Lite I still saw "The AI could not suggest groups right now". The agent called the live `/api/suggestions` 13 times from my browser: good answers took 0.4 to 0.9 s, but many calls failed. Render's logs gave two reasons: "Gemini answered 503" (Google's model overloaded) and timeouts. `MODEL_NAME` was not set in Render, so the new default was already in use. The agent changed `src/integrations/gemini.js` so a try that fails with 429/500/503/504 or takes over 2.3 s is tried again after 150 ms, up to 3 tries, all inside the same 5 s limit. A bad key (403) or a bad request (400) is not retried. 4 new tests with a fake Google (213 in all).
+
+Not yet done / to check by me: after merging, press "Suggest groups" a few times on the live site.
