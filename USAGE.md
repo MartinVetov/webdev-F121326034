@@ -12,6 +12,7 @@ One row per agent session. In Gemini CLI, type `/stats` before you quit and copy
 | 2026-12-01 | Claude (Claude Code session) | Claude Opus 5.5 | First deployment: `READINESS.md`, `liveUrl`, security headers | not recorded | not recorded | |
 | 2026-12-08 | Claude (Claude Code session) | Claude Opus 5.5 | Interface redesign; paper-style document; Gemini timeout fix | not recorded | not recorded | |
 | 2026-12-12 | Claude (Claude Code session) | Claude Opus 5.5 | Review against the defence page; `USAGE.md`, model failure message, API use from the browser | not recorded | not recorded | |
+| 2026-12-15 | Claude (Claude Code session) | Claude Opus 5.5 | Defence script; usability fixes; inline form errors, toasts, faster model | not recorded | not recorded | |
 
 The Claude sessions ran in the claude.ai app, which does not show a `/stats` token count per session, so the token and cost cells are left empty rather than guessed. The dates and the work match the entries in `AGENT_LOG.md`.
 

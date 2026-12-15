@@ -2,21 +2,24 @@
 <div class="auth">
   <h1>Create an account</h1>
   <p class="lead">It takes a minute. You can connect Google later from your account.</p>
-  <% if (error) { %>
-    <p id="form-error" class="message message-error" role="alert"><%= error %></p>
+  <% if (error && !locals.errorField) { %>
+    <p class="message message-error" role="alert"><%= error %></p>
   <% } %>
   <form method="post" action="/signup" class="form">
     <div class="field">
       <label for="displayName">Name</label>
       <input id="displayName" name="displayName" type="text" autocomplete="name" required maxlength="80" value="<%= values.displayName || '' %>"<%- fieldState(locals.errorField, 'displayName') %>>
+      <%- fieldError(locals.errorField, 'displayName', error) %>
     </div>
     <div class="field">
       <label for="email">Email</label>
       <input id="email" name="email" type="email" autocomplete="email" required value="<%= values.email || '' %>"<%- fieldState(locals.errorField, 'email') %>>
+      <%- fieldError(locals.errorField, 'email', error) %>
     </div>
     <div class="field">
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"<%- fieldState(locals.errorField, 'password', { hintId: 'password-hint' }) %>>
+      <%- fieldError(locals.errorField, 'password', error) %>
       <p id="password-hint" class="hint">At least 8 characters.</p>
     </div>
     <button class="button" type="submit" data-busy-label="Creating account…">Create account</button>

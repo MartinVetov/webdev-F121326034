@@ -38,5 +38,6 @@
   </header>
   <main id="main">
     <% if (locals.notice) { %>
-      <p class="message message-success" role="status"><%= notice %></p>
+      <%# A short confirmation that shows in the corner and goes away by itself (public/app.js). %>
+      <div class="toast-region"><div class="toast" role="status"><%= notice %><button class="toast-close" type="button" aria-label="Dismiss" hidden>&times;</button></div></div>
     <% } %>
