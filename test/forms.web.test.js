@@ -39,10 +39,11 @@ const tag = (html, id) => html.match(new RegExp(`<(?:input|textarea)[^>]*id="${i
 test('an error names its field: the field is marked invalid, described by the error and focused', async () => {
   const res = await post('/groups', ana, { title: 'Ab', capacity: '4', topics: '' });
   assert.equal(res.status, 400);
-  assert.match(res.text, /<p id="form-error" class="message message-error" role="alert">Title must be 3 to 100 characters<\/p>/);
+  assert.match(res.text, /<p class="field-error" id="title-error" role="alert">Title must be 3 to 100 characters<\/p>/);
+  assert.ok(!res.text.includes('message-error'), 'a field error is shown at its field, not as a banner');
   const title = tag(res.text, 'title');
   assert.match(title, /aria-invalid="true"/);
-  assert.match(title, /aria-describedby="form-error"/);
+  assert.match(title, /aria-describedby="title-error"/);
   assert.match(title, /autofocus/);
   assert.ok(!tag(res.text, 'capacity').includes('aria-invalid'), 'only the field the error is about');
   assert.match(tag(res.text, 'capacity'), /aria-describedby="capacity-hint"/, 'a hint stays linked');
@@ -50,9 +51,9 @@ test('an error names its field: the field is marked invalid, described by the er
 
 test('a field with a hint is described by the error and the hint together', async () => {
   const res = await post('/groups', ana, { title: 'Algebra', capacity: '99', topics: '' });
-  assert.match(tag(res.text, 'capacity'), /aria-describedby="form-error capacity-hint" aria-invalid="true" autofocus/);
+  assert.match(tag(res.text, 'capacity'), /aria-describedby="capacity-error capacity-hint" aria-invalid="true" autofocus/);
   const signup = await post('/signup', null, { displayName: 'Cleo', email: 'cleo@example.com', password: 'short' });
-  assert.match(tag(signup.text, 'password'), /aria-describedby="form-error password-hint" aria-invalid="true"/);
+  assert.match(tag(signup.text, 'password'), /aria-describedby="password-error password-hint" aria-invalid="true"/);
   const taken = await post('/signup', null, { displayName: 'Ana 2', email: 'ana@example.com', password: 'correct horse' });
   assert.match(tag(taken.text, 'email'), /aria-invalid="true"/);
 });
@@ -60,14 +61,14 @@ test('a field with a hint is described by the error and the hint together', asyn
 test('a session error marks the session field it is about', async () => {
   const res = await post(`/groups/${groupId}/sessions`, ana, { startsAt: '2027-01-15T18:00', durationMinutes: '5', location: 'Room 1' });
   assert.equal(res.status, 400);
-  assert.match(res.text, /<p id="session-error"[^>]*role="alert">Length must be a whole number of minutes from 15 to 480<\/p>/);
-  assert.match(tag(res.text, 'durationMinutes'), /aria-describedby="session-error" aria-invalid="true" autofocus/);
+  assert.match(res.text, /<p class="field-error" id="durationMinutes-error" role="alert">Length must be a whole number of minutes from 15 to 480<\/p>/);
+  assert.match(tag(res.text, 'durationMinutes'), /aria-describedby="durationMinutes-error" aria-invalid="true" autofocus/);
   assert.ok(!tag(res.text, 'startsAt').includes('aria-invalid'));
 });
 
 test('a topics error on the suggestions page marks the topics field', async () => {
   const res = await post('/suggestions/interests', ana, { topics: 'a,b,c,d,e,f,g,h,i' });
-  assert.match(tag(res.text, 'topics'), /aria-describedby="form-error topics-hint" aria-invalid="true"/);
+  assert.match(tag(res.text, 'topics'), /aria-describedby="topics-error topics-hint" aria-invalid="true"/);
 });
 
 test('leaving a group and cancelling a session ask first', async () => {
@@ -92,4 +93,24 @@ test('an error page has a heading that says what happened', async () => {
 test('an AppError carries the field it is about, or none', () => {
   assert.equal(new AppError('invalid', 'x', { field: 'title' }).field, 'title');
   assert.equal(new AppError('conflict', 'x').field, null);
+});
+
+test('an error that is not about one field stays a banner above the form', async () => {
+  const res = await post('/signin', null, { email: 'nobody@example.com', password: 'wrong password' });
+  assert.match(res.text, /<p class="message message-error" role="alert">/);
+  assert.ok(!res.text.includes('field-error'));
+});
+
+test('a field error is escaped like any other text', async () => {
+  const res = await post('/groups', ana, { title: 'Algebra', capacity: '4', topics: '<b>x</b>,' + 'y'.repeat(60) });
+  assert.equal(res.status, 400);
+  assert.ok(!/field-error[^<]*<b>/.test(res.text));
+});
+
+test('a confirmation is a dismissable toast, and signing up shows no welcome banner', async () => {
+  const welcome = await request(app.base, '/groups?notice=welcome', { cookie: ana });
+  assert.ok(!welcome.text.includes('class="toast"'));
+  const updated = await request(app.base, '/groups?notice=updated', { cookie: ana });
+  assert.match(updated.text, /<div class="toast" role="status">[^<]+<button class="toast-close" type="button" aria-label="Dismiss" hidden>/);
+  assert.ok(!updated.text.includes('message-success'));
 });

@@ -24,7 +24,7 @@ function googleFromEnv(env) {
 // The model feature is on only when a key is set; without one the app still works by topic matching.
 function modelFromEnv(env) {
   if (!env.GEMINI_API_KEY) return null;
-  return createGeminiClient({ apiKey: env.GEMINI_API_KEY, model: env.MODEL_NAME || 'gemini-3.5-flash' });
+  return createGeminiClient({ apiKey: env.GEMINI_API_KEY, model: env.MODEL_NAME || 'gemini-3.5-flash-lite' });
 }
 
 async function main() {

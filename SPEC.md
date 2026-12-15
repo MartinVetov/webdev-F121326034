@@ -31,7 +31,7 @@ Study groups (one of the three course options).
 - Coverage: 100% of `src/services/`, 80% overall, measured with branches.
 
 ## The model feature
-- Model: Google Gemini (`gemini-3.5-flash`, set by `MODEL_NAME`), text in and text out, through the Gemini API. The provider is named in one file, `src/integrations/gemini.js`. It is the course-recommended model and has a free tier; the free limit is shared by everyone in the room, so the fallback below is a requirement and not a nicety.
+- Model: Google Gemini (`gemini-3.5-flash-lite` since 2026-12-15, before that `gemini-3.5-flash`; set by `MODEL_NAME`), text in and text out, through the Gemini API. The provider is named in one file, `src/integrations/gemini.js`. It is the course-recommended model and has a free tier; the free limit is shared by everyone in the room, so the fallback below is a requirement and not a nicety.
 - Input: the topic names the signed-in user follows, and a list of open groups the user is not yet in: for each, its id, title, topic names and free places. No email, no display name and no member list leaves the app.
 - Output: up to 5 group suggestions, each with a group id and a reason of at most 140 characters. Every id is re-checked against the database before anything is shown: an id that does not exist, is full, or is a group the user already belongs to is dropped, and reasons are cut to length.
 - When it fails: the call has a 5 second timeout. With no key, a timeout, a 429, a provider error or an answer that is not valid JSON, the app falls back to ranking open groups by how many topics they share with the user. The screen still loads with HTTP 200 and says "Suggested by topic match" instead of "Suggested by AI", so the user can tell a model suggestion from a rule.

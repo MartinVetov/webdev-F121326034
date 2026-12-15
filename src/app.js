@@ -11,16 +11,22 @@ const { suggestionsRoutes } = require('./routes/suggestions');
 
 // Builds the Express app. The services are passed in, so tests can hand in their own and
 // nothing here reads the environment.
+const escapeHtml = (text) =>
+  String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
 function createApp({ services }) {
   const app = express();
   app.disable('x-powered-by');
   // For form fields: when the last error was about this field, mark it invalid, point it at the
-  // error sentence (and its hint, if any) and put the cursor there.
-  app.locals.fieldState = (errorField, name, { errorId = 'form-error', hintId = null } = {}) => {
-    const describedBy = [errorField === name ? errorId : null, hintId].filter(Boolean).join(' ');
+  // error sentence shown under it (and at its hint, if any) and put the cursor there.
+  app.locals.fieldState = (errorField, name, { hintId = null } = {}) => {
+    const describedBy = [errorField === name ? `${name}-error` : null, hintId].filter(Boolean).join(' ');
     const invalid = errorField === name ? ' aria-invalid="true" autofocus' : '';
     return `${describedBy ? ` aria-describedby="${describedBy}"` : ''}${invalid}`;
   };
+  // The error sentence under a field, when the last error was about it.
+  app.locals.fieldError = (errorField, name, message) =>
+    errorField === name ? `<p class="field-error" id="${name}-error" role="alert">${escapeHtml(message)}</p>` : '';
   app.use(securityHeaders);
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));

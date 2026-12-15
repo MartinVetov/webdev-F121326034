@@ -65,26 +65,30 @@
       <% if (group.viewerRole === 'owner') { %>
         <details class="plan-session"<%= sessionError ? ' open' : '' %>>
           <summary>Plan a session</summary>
-          <% if (sessionError) { %>
-            <p id="session-error" class="message message-error" role="alert"><%= sessionError %></p>
+          <% if (sessionError && !sessionField) { %>
+            <p class="message message-error" role="alert"><%= sessionError %></p>
           <% } %>
           <form method="post" action="/groups/<%= group.id %>/sessions" class="form">
             <div class="field">
               <label for="startsAt">Date and time</label>
-              <input id="startsAt" name="startsAt" type="datetime-local" required value="<%= sessionValues.startsAt || '' %>"<%- fieldState(sessionField, 'startsAt', { errorId: 'session-error', hintId: 'startsAt-hint' }) %>>
+              <input id="startsAt" name="startsAt" type="datetime-local" required value="<%= sessionValues.startsAt || '' %>"<%- fieldState(sessionField, 'startsAt', { hintId: 'startsAt-hint' }) %>>
+              <%- fieldError(sessionField, 'startsAt', sessionError) %>
               <p id="startsAt-hint" class="hint">Sofia time.</p>
             </div>
             <div class="field">
               <label for="durationMinutes">Length in minutes</label>
-              <input id="durationMinutes" name="durationMinutes" type="number" required min="15" max="480" step="15" value="<%= sessionValues.durationMinutes || 90 %>"<%- fieldState(sessionField, 'durationMinutes', { errorId: 'session-error' }) %>>
+              <input id="durationMinutes" name="durationMinutes" type="number" required min="15" max="480" value="<%= sessionValues.durationMinutes || 90 %>"<%- fieldState(sessionField, 'durationMinutes') %>>
+              <%- fieldError(sessionField, 'durationMinutes', sessionError) %>
             </div>
             <div class="field">
               <label for="location">Place</label>
-              <input id="location" name="location" type="text" required maxlength="200" value="<%= sessionValues.location || '' %>"<%- fieldState(sessionField, 'location', { errorId: 'session-error' }) %> placeholder="Library, room 2 or a meeting link">
+              <input id="location" name="location" type="text" required maxlength="200" value="<%= sessionValues.location || '' %>"<%- fieldState(sessionField, 'location') %> placeholder="Library, room 2 or a meeting link">
+              <%- fieldError(sessionField, 'location', sessionError) %>
             </div>
             <div class="field">
               <label for="note">Note <span class="optional">(optional)</span></label>
-              <input id="note" name="note" type="text" maxlength="300" value="<%= sessionValues.note || '' %>"<%- fieldState(sessionField, 'note', { errorId: 'session-error' }) %> placeholder="Bring last year's exam">
+              <input id="note" name="note" type="text" maxlength="300" value="<%= sessionValues.note || '' %>"<%- fieldState(sessionField, 'note') %> placeholder="Bring last year's exam">
+              <%- fieldError(sessionField, 'note', sessionError) %>
             </div>
             <button class="button" type="submit" data-busy-label="Planning…">Plan session</button>
           </form>

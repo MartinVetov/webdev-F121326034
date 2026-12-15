@@ -202,3 +202,12 @@ Purpose: Colleagues said the defences are about 3 minutes: a demo and one questi
 What the agent did: wrote a 3-minute script at the top of the preparation doc (opening words, a one-minute demo with Google sign-in and the AI suggestions, three files with one sentence each: `joinGroup`, `askModel`, Google `complete`). In the app: an `AppError` can name its form field; the page then marks that field `aria-invalid`, links it to the error sentence and puts the cursor there (group form, sign-up, session form, topics). Leaving a group and cancelling a session ask first. Error pages have headings by status. A real icon. 7 new tests (206 in all), services at 100%. Checked in Chrome at 380 px: focus lands on the field, the red border shows under focus (the first version lost it to the focus style), the confirm steps open and close, no CSP errors.
 
 Not yet done / to check by me: practise the script against a clock; try the confirm steps on my phone.
+
+## 2026-12-15 — Professional messages and form errors; a faster model
+Tool: Claude (Claude Code session)
+
+Purpose: I sent screenshots of three things I did not want anywhere: the browser's "Please fill out this field." pop-up, the full-width "Welcome to Study Groups." banner, and the yellow box "The AI could not suggest groups right now". The live site was also falling back to topic matching every time.
+
+What the agent did: forms are checked by `public/app.js` and each problem is written under its field (server errors too); only errors about no single field stay above the form. Confirmations are a toast in the corner that closes itself; the welcome banner was removed. The AI fallback is a quiet grey line, and "Suggested by AI / by topic match" is said once above the list. It found that the live `/api/suggestions` had timed out at 5.07 s four times in a row with Gemini 3.5 Flash, and switched the default model to Gemini 3.5 Flash-Lite, Google's low-latency model, which is also about four times cheaper (at most about 0.4 cents per call). It also removed `step="15"` from the session length, which made the browser reject 50 minutes. 3 new tests (209 in all), services at 100%. Checked in headless Chrome: empty sign-up, a 50-minute session with its toast, a server error under its field, the suggestions fallback.
+
+Not yet done / to check by me: set `MODEL_NAME=gemini-3.5-flash-lite` in Render's Environment (Render may keep the old value) and try "Suggest groups" on the live site.

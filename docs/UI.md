@@ -54,6 +54,14 @@ A screen that only handles "it worked" is a screen that lies to the user on the 
   - how I checked: with a fake model that throws a 429 error, the page still showed the suggestion list with the label "Suggested by topic match", no error box, and the navigation worked (`state-model-fallback.png`). Not tried with the real Gemini.
 - [x] **The user can tell the model's suggestion from a fact.** It is labelled as a suggestion, not presented as data the app knows.
   - how I checked: with the fake model working, each card carries "Suggested by AI" and the model's reason; the fallback cards carry "Suggested by topic match" (`state-model-ai.png`, `state-model-fallback.png`).
+  - changed 2026-12-15: the label is now shown once above the list instead of on every card, and the note that the AI did not answer is a quiet grey line with an "i" mark instead of a yellow warning box, because the topic match is still a useful answer, not an error (`suggestions-quiet-fallback.png`).
+
+## Messages and form errors (2026-12-15)
+
+- [x] **No browser pop-ups for form errors.** With JavaScript on, forms are checked by the page itself: each problem is written under its field in the page's words ("Enter your email address"), the field gets a red border and `aria-invalid`, the error is linked with `aria-describedby`, and the cursor goes to the first one. The error goes away as soon as the field is fixed. Without JavaScript the browser's own checks still apply, and the server checks everything again in any case.
+  - how I checked: headless Chrome, empty sign-up form: three messages, focus on Name, the button did not switch to "Creating…" (`form-inline-errors.png`). A server error ("Places must be from 2 to 50") is shown under its field in the same way; only errors that are about no single field (wrong password) stay as a box above the form.
+- [x] **Confirmations do not push the page down.** "Session planned." and the like appear as a small toast in the bottom corner, read out by screen readers (`role="status"`), with a close button; they go by themselves after 6 seconds and stay while the mouse or keyboard is on them. No animation when the system asks for reduced motion. The "Welcome to Study Groups." banner after sign-up is gone: landing on the groups list says enough.
+  - how I checked: headless Chrome, planned a 50-minute session through the form: the toast showed at the bottom right and was gone after 6.6 s (`toast.png`). The `step="15"` on the length field was removed, so 50 minutes is no longer rejected by the browser.
 
 ## Decisions
 

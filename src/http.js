@@ -6,7 +6,6 @@ const COOKIE = 'sid';
 const STATUS = { invalid: 400, unauthenticated: 401, forbidden: 403, not_found: 404, conflict: 409 };
 const NOTICES = {
   created: 'Group created.',
-  welcome: 'Welcome to Study Groups.',
   signedout: 'You have signed out.',
   joined: 'You joined this group.',
   left: 'You left the group.',
