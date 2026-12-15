@@ -7,8 +7,8 @@ const { NOTICES, statusFor, requireSignedInPage } = require('../http');
 function suggestionsRoutes({ suggestions }) {
   const router = express.Router();
 
-  const render = (res, { topicsValue, result = null, error = null, notice = null, status = 200 }) =>
-    res.status(status).render('suggestions', { title: 'Suggestions', topicsValue, result, error, notice });
+  const render = (res, { topicsValue, result = null, error = null, errorField = null, notice = null, status = 200 }) =>
+    res.status(status).render('suggestions', { title: 'Suggestions', topicsValue, result, error, errorField, notice });
 
   router.get('/suggestions', requireSignedInPage, async (req, res) => {
     const interests = await suggestions.getInterests(req.user);
@@ -22,7 +22,7 @@ function suggestionsRoutes({ suggestions }) {
       return res.redirect('/suggestions?notice=interests');
     } catch (err) {
       if (!(err instanceof AppError) || err.code !== 'invalid') throw err;
-      return render(res, { topicsValue: typed, error: err.message, status: statusFor(err) });
+      return render(res, { topicsValue: typed, error: err.message, errorField: err.field, status: statusFor(err) });
     }
   });
 

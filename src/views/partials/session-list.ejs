@@ -10,9 +10,12 @@
       </p>
       <% if (s.note) { %><p class="session-note"><%= s.note %></p><% } %>
       <% if (locals.canCancel) { %>
-        <form method="post" action="/groups/<%= s.groupId %>/sessions/<%= s.id %>/cancel" class="session-cancel">
-          <button class="button-link danger-link" type="submit" data-busy-label="Cancelling…">Cancel session <span class="visually-hidden">on <%= s.when %></span></button>
-        </form>
+        <details class="confirm confirm-inline">
+          <summary class="danger-link">Cancel session<span class="visually-hidden"> on <%= s.when %></span></summary>
+          <form method="post" action="/groups/<%= s.groupId %>/sessions/<%= s.id %>/cancel" class="session-cancel">
+            <button class="button button-danger" type="submit" data-busy-label="Cancelling…">Yes, cancel it</button>
+          </form>
+        </details>
       <% } %>
     </li>
   <% } %>

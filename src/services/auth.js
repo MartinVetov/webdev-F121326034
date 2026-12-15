@@ -40,7 +40,7 @@ function publicUser(user) {
 function cleanEmail(email) {
   const value = String(email ?? '').trim();
   if (value.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-    throw new AppError('invalid', 'Enter a valid email address');
+    throw new AppError('invalid', 'Enter a valid email address', { field: 'email' });
   }
   return value;
 }
@@ -48,14 +48,14 @@ function cleanEmail(email) {
 function cleanName(displayName) {
   const value = String(displayName ?? '').trim();
   if (value.length < 1 || value.length > 80) {
-    throw new AppError('invalid', 'Enter a name of 1 to 80 characters');
+    throw new AppError('invalid', 'Enter a name of 1 to 80 characters', { field: 'displayName' });
   }
   return value;
 }
 
 function checkPassword(password) {
   if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
-    throw new AppError('invalid', 'Use a password of 8 to 128 characters');
+    throw new AppError('invalid', 'Use a password of 8 to 128 characters', { field: 'password' });
   }
 }
 
@@ -75,7 +75,7 @@ function createAuthService({ pool }) {
     checkPassword(password);
     const passwordHash = await hashPassword(password);
     const user = await users.insertUser(pool, { email: cleanedEmail, displayName: name, passwordHash });
-    if (!user) throw new AppError('conflict', 'An account with this email already exists');
+    if (!user) throw new AppError('conflict', 'An account with this email already exists', { field: 'email' });
     return startSession(user);
   }
 

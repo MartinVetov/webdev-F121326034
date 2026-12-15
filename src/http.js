@@ -63,6 +63,15 @@ function requireSignedInPage(req, res, next) {
   return next();
 }
 
+// The heading of the error page, by status; the sentence under it comes from the error.
+const ERROR_HEADINGS = {
+  400: 'Please check what you sent',
+  403: 'You cannot do that',
+  404: 'Page not found',
+  409: 'That did not work',
+  500: 'Something went wrong',
+};
+
 // Last stop for errors: a sentence for people, JSON for /api, and no stack trace either way.
 function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
@@ -71,7 +80,8 @@ function errorHandler(err, req, res, next) {
   if (status === 500) console.error(err.message);
   if (req.path.startsWith('/api/')) return res.status(status).json({ error: message });
   if (status === 401) return res.redirect('/signin');
-  return res.status(status).render('error', { title: 'Something went wrong', message, notice: null });
+  const heading = ERROR_HEADINGS[status] ?? 'Something went wrong';
+  return res.status(status).render('error', { title: heading, heading, message, notice: null });
 }
 
 // Basic security headers on every response. Everything the pages load comes from this site;

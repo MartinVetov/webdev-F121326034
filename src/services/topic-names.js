@@ -17,9 +17,9 @@ function cleanTopics(input) {
       names.push(name);
     }
   }
-  if (names.length > MAX_TOPICS) throw new AppError('invalid', `Use at most ${MAX_TOPICS} topics`);
+  if (names.length > MAX_TOPICS) throw new AppError('invalid', `Use at most ${MAX_TOPICS} topics`, { field: 'topics' });
   if (names.some((name) => name.length > MAX_TOPIC_LENGTH)) {
-    throw new AppError('invalid', `Each topic must be ${MAX_TOPIC_LENGTH} characters or fewer`);
+    throw new AppError('invalid', `Each topic must be ${MAX_TOPIC_LENGTH} characters or fewer`, { field: 'topics' });
   }
   return names;
 }

@@ -87,6 +87,11 @@ Study sessions (added 2026-12-12), checked in Chrome at 380 and 1280 px as owner
 ![Group page with sessions, as the owner](screens/sessions-owner-1280.png)
 ![Your next sessions on a phone](screens/sessions-member-380.png)
 
+Usability fixes (2026-12-15), checked in Chrome at 380 px: after a form error the cursor is in the field the error is about, which is marked `aria-invalid`, has a red border and is described by the error sentence (and its hint); leaving a group and cancelling a session ask first (a second button inside a `<details>`, no browser dialog); error pages say what happened ("Page not found", "You cannot do that"); the site has an icon. Tested in `test/forms.web.test.js`.
+
+![The field with the error has the cursor](screens/invalid-field-380.png)
+![Leaving asks first](screens/confirm-leave-380.png)
+
 All checks used a fake model, not Gemini. Only dark mode is left unticked: it needs a decision from the project owner.
 
 <!-- Screenshots of at least the four states of one screen, and of the model feature

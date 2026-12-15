@@ -391,3 +391,18 @@ button.button-link {
   font: inherit; background: none; border: 0; cursor: pointer; padding: 0;
   text-decoration: underline; text-underline-offset: 0.18em;
 }
+
+/* A field the last error was about. */
+input[aria-invalid="true"], textarea[aria-invalid="true"],
+input[aria-invalid="true"]:focus-visible, textarea[aria-invalid="true"]:focus-visible { border-color: var(--color-danger); border-width: 2px; }
+
+/* Confirm before something that cannot be undone: the first click opens, the second acts. */
+.confirm summary { list-style: none; cursor: pointer; }
+.confirm summary::-webkit-details-marker { display: none; }
+.confirm[open] summary { margin-bottom: var(--space-3); }
+.confirm p { font-size: var(--text-sm); color: var(--color-muted); margin: 0 0 var(--space-3); }
+.confirm-inline summary {
+  display: inline-flex; align-items: center; min-height: var(--target-min);
+  text-decoration: underline; text-underline-offset: 0.18em;
+}
+.confirm-inline .button { min-height: var(--target-min); }
